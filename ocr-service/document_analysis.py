@@ -363,14 +363,20 @@ def page_result(number, words, tables, source):
     return {"number": number, "blocks": sorted(blocks, key=lambda b: (b["bbox"][1], b["bbox"][0]))}
 
 
-def analyze_native_page(page, number):
+def native_words(page):
     raw = page.get_text("words", sort=True)
     if sum(len(w[4]) for w in raw) < 10:
         return None
     # A small title above a scanned table is not a complete native text layer.
     if len(raw) < 50 and any((image["bbox"][2] - image["bbox"][0]) * (image["bbox"][3] - image["bbox"][1]) > page.rect.get_area() * 0.25 for image in page.get_image_info()):
         return None
-    words = [{"x0": w[0], "y0": w[1], "x1": w[2], "y1": w[3], "text": w[4], "confidence": None} for w in raw]
+    return [{"x0": w[0], "y0": w[1], "x1": w[2], "y1": w[3], "text": w[4], "confidence": None} for w in raw]
+
+
+def analyze_native_page(page, number):
+    words = native_words(page)
+    if words is None:
+        return None
     tables = native_tables(page, words)
     remaining = [w for w in words if not any(contains(t["bbox"], w) for t in tables)]
     tables.extend(inferred_schedule(remaining, "pdf_text"))

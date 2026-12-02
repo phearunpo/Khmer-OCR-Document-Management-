@@ -40,8 +40,8 @@ def recognize(path, language, tesseract="tesseract", tessdata=None, max_pages=25
 
     if language not in LANGUAGES:
         raise OcrError("Choose Khmer, English, or Khmer and English.")
-    if mode not in ("text", "structured"):
-        raise OcrError("Choose plain text or tables and schedules.")
+    if mode not in ("text", "structured", "form"):
+        raise OcrError("Choose plain text, tables and schedules, or an administrative form.")
     source = Path(path)
     if not source.is_file():
         raise OcrError("The original file is no longer available.")
@@ -70,7 +70,11 @@ def recognize(path, language, tesseract="tesseract", tessdata=None, max_pages=25
             raise OcrError(f"Text recognition supports documents with 1 to {max_pages} pages.")
 
         emit("started", pages=document.page_count)
+        from document_analysis import native_words, parse_tsv
+        from form_fields import form_analysis, read_form_page
+
         texts = []
+        form_matches = []
         analyzed_pages = []
         total_characters = 0
         with tempfile.TemporaryDirectory(prefix="khmerdocs-ocr-") as temporary:
@@ -86,6 +90,17 @@ def recognize(path, language, tesseract="tesseract", tessdata=None, max_pages=25
                         analyzed_pages.append(native)
                         emit("page", page=index + 1, pages=document.page_count)
                         continue
+                if mode == "form":
+                    words = native_words(page)
+                    if words is not None:
+                        text, matches = read_form_page(words, index + 1, page.rect.width, page.rect.height)
+                        texts.append(text)
+                        total_characters += len(text)
+                        if total_characters > MAX_TEXT_CHARACTERS:
+                            raise OcrError("The extracted text is too large. Split the document into smaller files.")
+                        form_matches.extend(matches)
+                        emit("page", page=index + 1, pages=document.page_count)
+                        continue
                 area = page.rect.width * page.rect.height
                 if not math.isfinite(area) or area <= 0:
                     raise OcrError("A page in this document could not be read.")
@@ -97,7 +112,9 @@ def recognize(path, language, tesseract="tesseract", tessdata=None, max_pages=25
                 image_width, image_height = pixmap.width, pixmap.height
                 del pixmap
                 result = subprocess.run(
-                    [executable, str(image_path), "stdout", *data_options, "-l", language, "--oem", "1", "--psm", "11" if mode == "structured" else "3", *(["-c", "tessedit_create_tsv=1", "-c", "tessedit_create_txt=0"] if mode == "structured" else [])],
+                    [executable, str(image_path), "stdout", *data_options, "-l", language, "--oem", "1",
+                     "--psm", "3" if mode == "text" else "11",
+                     *(["-c", "tessedit_create_tsv=1", "-c", "tessedit_create_txt=0"] if mode != "text" else [])],
                     capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=page_timeout,
                     env={**os.environ, "OMP_THREAD_LIMIT": "2"},
                     creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
@@ -107,6 +124,10 @@ def recognize(path, language, tesseract="tesseract", tessdata=None, max_pages=25
                 if mode == "structured":
                     analyzed_pages.append(analyze_scanned_page(page, index + 1, result.stdout, image_width, image_height))
                     text = build_analysis([analyzed_pages[-1]])["reading_text"]
+                elif mode == "form":
+                    words = parse_tsv(result.stdout, page.rect.width, page.rect.height, image_width, image_height)
+                    text, matches = read_form_page(words, index + 1, page.rect.width, page.rect.height)
+                    form_matches.extend(matches)
                 else:
                     text = result.stdout.replace("\x0c", "").strip()
                 total_characters += len(text)
@@ -119,7 +140,10 @@ def recognize(path, language, tesseract="tesseract", tessdata=None, max_pages=25
             if len(analysis["reading_text"]) > MAX_TEXT_CHARACTERS:
                 raise OcrError("The extracted text is too large. Split the document into smaller files.")
             return {"text": analysis["reading_text"], "pages": document.page_count, "analysis": analysis}
-        return {"text": "\n\n".join(texts), "pages": document.page_count}
+        result = {"text": "\n\n".join(texts), "pages": document.page_count}
+        if mode == "form":
+            result["analysis"] = form_analysis(form_matches, document.page_count)
+        return result
 
 
 def main():
@@ -130,7 +154,7 @@ def main():
     parser.add_argument("--tessdata")
     parser.add_argument("--max-pages", type=int, default=25)
     parser.add_argument("--page-timeout", type=int, default=60)
-    parser.add_argument("--mode", choices=("text", "structured"), default="text")
+    parser.add_argument("--mode", choices=("text", "structured", "form"), default="text")
     arguments = parser.parse_args()
     local_data = Path(__file__).parent / ".runtime/tessdata"
     tessdata = arguments.tessdata or (local_data if (local_data / "khm.traineddata").is_file() else None)
