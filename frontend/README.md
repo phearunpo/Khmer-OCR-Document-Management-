@@ -19,6 +19,8 @@ Configure the backend `FRONTEND_URL` to match the origin shown by Vite. Users ca
 
 Choose **Analyze / read → Tables & schedules** for document analysis. Results include original table structure, merged and empty cells, a schedule reader, review indicators, spreadsheet copy/CSV download, and labeled reading text. Read aloud uses an installed local Khmer/English voice when available. Existing plain-text results require a new structured analysis.
 
+Choose **Analyze / read → Administrative form** to review a request form. The original image or PDF page (rendered with PDF.js) appears next to editable full name, date of birth, and address fields, with the source location of each value highlighted. Confirm and save all three fields to enable **Download verified JSON**.
+
 ## Checks
 
 ```powershell

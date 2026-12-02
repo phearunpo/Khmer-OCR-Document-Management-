@@ -73,6 +73,20 @@ Select **Analyze / read**, choose **Tables & schedules**, and select **Analyze d
 
 Tables can be copied to a spreadsheet or downloaded as UTF-8 CSV. Source merged cells are repeated across their covered rows/columns in the spreadsheet export. **Reading text** and **Read aloud** follow document order and read table rows with their column headings. Read aloud requires an installed local Khmer or English browser voice. Existing plain-text results must be analyzed again in Tables & schedules mode to obtain structured tables. API requests that omit `mode` retain plain-text behavior.
 
+### Administrative form review
+
+Choose **Administrative form** to read a single request form. The OCR service looks for Khmer or English labels for **full name**, **date of birth**, and **address** and returns each value with its page, position, and OCR score. If a label is missing or appears more than once, the field is left blank rather than guessed. The review screen shows the original page beside the fields, highlights where each value was found, and lets you correct and confirm every field, including blank ones. When all three fields are confirmed and saved, **Download verified JSON** exports a snapshot with the verification time. Corrections are tied to the current result: if the document is analyzed again or changed elsewhere, saving returns a conflict and asks you to load the latest result. While a document is being analyzed again, the last successful result remains visible.
+
+To compare form preprocessing options (raw, deskew, denoise/threshold, combined), install `ocr-service/requirements-benchmark.txt` and run `python benchmark_forms.py --manifest path/to/manifest.json` from `ocr-service`, or `--demo` to generate a synthetic Khmer sample (uses `--font`, default `C:/Windows/Fonts/KhmerOS.ttf`). The manifest lists images with their expected `text` and `fields`; the script prints aggregate accuracy metrics as JSON.
+
+## Run with Docker
+
+```powershell
+docker compose up --build
+```
+
+Open `http://127.0.0.1:8080`. The stack builds the frontend into an nginx image and runs the Laravel API (PHP-FPM) and the OCR queue worker from one image that includes Tesseract with Khmer and English data. A one-time `init` service generates the application key and runs migrations before the API and worker start. The SQLite database, application key, and uploaded documents are kept in the `state` and `documents` volumes. The web port is bound to localhost only.
+
 ## Authentication and document API
 
 Create an account to receive a Laravel Sanctum bearer token:
@@ -95,8 +109,10 @@ Register in the frontend or sign in with an existing user account. For direct AP
 | `GET` | `/api/documents` | List 10 documents per page by default; accepts `page`, `per_page` (1-100), `search`, `type=PDF\|Image`, `favorites=1`, `archived=1` (archived documents are excluded by default), `sort=name\|date`, and `direction=asc\|desc` (authentication required) |
 | `GET` | `/api/documents/export` | Download all matching documents as CSV using the library's search, type, favorite, archive, and sort filters |
 | `GET` | `/api/documents/{id}` | Return metadata for one document owned by the authenticated user |
-| `POST` | `/api/documents/{id}/ocr` | Queue recognition with `language=khm+eng`, `khm`, or `eng`, and optional `mode=text` or `structured`; returns 202, or 409 when already queued/processing |
-| `GET` | `/api/documents/{id}/ocr` | Read recognition status, page progress, errors, and completed text |
+| `POST` | `/api/documents/{id}/ocr` | Queue recognition with `language=khm+eng`, `khm`, or `eng`, and optional `mode=text`, `structured`, or `form`; returns 202, or 409 when already queued/processing |
+| `GET` | `/api/documents/{id}/ocr` | Read recognition status, page progress, errors, the last successful text/analysis, `result_language`, `form_revision`, and `verified_at` |
+| `PUT` | `/api/documents/{id}/ocr/form` | Save form corrections with the current `revision` and `fields.full_name_kh`, `fields.dob`, `fields.address` (each `value` and `confirmed`); returns 409 if the result has changed |
+| `GET` | `/api/documents/{id}/ocr/form/download` | Download the verified form as JSON once all fields are confirmed and saved |
 | `GET` | `/api/documents/{id}/ocr/download` | Download completed text as a private UTF-8 `.txt` file |
 | `GET` | `/api/documents/{id}/ocr/tables/{table}/download` | Download an owned completed table, such as `p1-t1`, as UTF-8 CSV |
 | `GET` | `/api/documents/{id}/notes` | Read notes for an owned document |
