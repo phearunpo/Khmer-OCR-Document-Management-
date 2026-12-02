@@ -1,7 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { ocrStatusLabels } from './ocrStatus.js'
 import DocumentAnalysis from './DocumentAnalysis.jsx'
 import DocumentReader from './DocumentReader.jsx'
+
+const FormReview = lazy(() => import('./FormReview.jsx'))
 
 export default function OcrDialog({ document: selectedDocument, token, requestApi, downloadApi, onClose, onStatusChange, onSessionExpired }) {
   const dialog = useRef(null)
@@ -17,6 +19,9 @@ export default function OcrDialog({ document: selectedDocument, token, requestAp
   const [isDownloading, setIsDownloading] = useState(false)
   const [refreshKey, setRefreshKey] = useState(0)
   const isActive = result?.status === 'queued' || result?.status === 'processing'
+  const hasResult = result?.text != null || Boolean(result?.analysis)
+  const isForm = result?.analysis?.doc_type === 'admin_request_form'
+  const resultLanguage = result?.result_language ?? result?.language
 
   useEffect(() => {
     const previousFocus = window.document.activeElement
@@ -30,7 +35,7 @@ export default function OcrDialog({ document: selectedDocument, token, requestAp
         event.preventDefault()
         onClose()
       } else if (event.key === 'Tab') {
-        const controls = [...element.querySelectorAll('button:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex="0"]')]
+        const controls = [...element.querySelectorAll('button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex="0"]')]
         const first = controls[0]
         const last = controls.at(-1)
         if (!element.contains(window.document.activeElement)) {
@@ -120,15 +125,15 @@ export default function OcrDialog({ document: selectedDocument, token, requestAp
     }
   }
 
-  async function downloadText() {
+  async function downloadResult(verified = false) {
     setIsDownloading(true)
     setError('')
     try {
-      const file = await downloadApi(`/documents/${selectedDocument.id}/ocr/download`, token)
+      const file = await downloadApi(`/documents/${selectedDocument.id}/ocr/${verified ? 'form/download' : 'download'}`, token)
       const url = URL.createObjectURL(file)
       const link = window.document.createElement('a')
       link.href = url
-      link.download = `${selectedDocument.name.replace(/\.[^.]+$/, '')}-ocr.txt`
+      link.download = `${selectedDocument.name.replace(/\.[^.]+$/, '')}${verified ? '-verified.json' : '-ocr.txt'}`
       link.click()
       window.setTimeout(() => URL.revokeObjectURL(url), 1000)
     } catch (failure) {
@@ -169,11 +174,12 @@ export default function OcrDialog({ document: selectedDocument, token, requestAp
         </header>
         <div className="ocr-body">
           <p className="ocr-document-name" title={selectedDocument.name}>{selectedDocument.name}</p>
-          <p id="ocr-description" className="ocr-description">Read documents in order and keep schedule times with their activities and other table columns. Supports up to 25 pages.</p>
+          <p id="ocr-description" className="ocr-description">Choose a reading mode for this document. Supports up to 25 pages.</p>
           <div className="ocr-controls">
             <label htmlFor="ocr-mode">Reading mode
               <select id="ocr-mode" value={mode} onChange={(event) => setMode(event.target.value)} disabled={isActive || isStarting || isLoading}>
                 <option value="structured">Tables & schedules</option>
+                <option value="form">Administrative form</option>
                 <option value="text">Plain text</option>
               </select>
             </label>
@@ -185,7 +191,7 @@ export default function OcrDialog({ document: selectedDocument, token, requestAp
               </select>
             </label>
             <button className="upload-button" type="button" onClick={startRecognition} disabled={isLoading || isStarting || isActive || Boolean(error && !result)}>
-              {isStarting ? 'Starting…' : isActive ? 'Recognition in progress…' : result?.status === 'failed' ? 'Try again' : mode === 'structured' ? (result?.status === 'completed' ? 'Analyze again' : 'Analyze document') : (result?.status === 'completed' ? 'Extract again' : 'Extract text')}
+              {isStarting ? 'Starting…' : isActive ? 'Recognition in progress…' : result?.status === 'failed' ? 'Try again' : mode === 'form' ? 'Extract form fields' : mode === 'structured' ? (result?.status === 'completed' ? 'Analyze again' : 'Analyze document') : (result?.status === 'completed' ? 'Extract again' : 'Extract text')}
             </button>
           </div>
           <div className={`ocr-progress ocr-progress-${result?.status ?? 'loading'}`} role="status" aria-live="polite">
@@ -200,23 +206,32 @@ export default function OcrDialog({ document: selectedDocument, token, requestAp
             {result?.status === 'completed' && <span>{result.pages} {result.pages === 1 ? 'page' : 'pages'} processed{result.completed_at ? ` · ${new Date(result.completed_at).toLocaleString()}` : ''}</span>}
           </div>
           {error && <div className="ocr-error" role="alert"><p>{error}</p><button className="page-button" type="button" onClick={() => setRefreshKey((value) => value + 1)}>Refresh status</button></div>}
-          {result?.status === 'completed' && <>
-            {result.analysis && <div className="analysis-views" role="group" aria-label="Document result view">
+          {result?.verified_at && <div className="ocr-result-actions">
+            <button className="page-button" type="button" disabled={isDownloading} onClick={() => downloadResult(true)}>Download verified JSON</button>
+            <span className="ocr-description">Last verified {new Date(result.verified_at).toLocaleString()}</span>
+          </div>}
+          {hasResult && result.status !== 'completed' && <p className="ocr-description">Showing the last successful result.</p>}
+          {hasResult && isForm && <Suspense fallback={<p>Opening form review…</p>}>
+            <FormReview key={result.form_revision} {...{ result, selectedDocument, token, requestApi, downloadApi, onSessionExpired }}
+              disabled={isActive || isStarting} onSaved={(saved, message) => { setResult(saved); setNotice(message) }} />
+          </Suspense>}
+          {hasResult && <>
+            {result.analysis && !isForm && <div className="analysis-views" role="group" aria-label="Document result view">
               <button className="page-button" type="button" aria-pressed={resultView === 'analysis'} onClick={() => setResultView('analysis')}>Analysis & tables</button>
               <button className="page-button" type="button" aria-pressed={resultView === 'text'} onClick={() => setResultView('text')}>Reading text</button>
             </div>}
-            {result.text && <DocumentReader key={result.completed_at ?? 'document-text'} text={result.text} language={result.language} />}
-            {result.analysis && resultView === 'analysis' && <DocumentAnalysis analysis={result.analysis} onDownloadTable={downloadTable} downloadingTable={downloadingTable} onNotice={setNotice} />}
-            {(!result.analysis || resultView === 'text') && <>
+            {result.text && <DocumentReader key={result.completed_at ?? 'document-text'} text={result.text} language={resultLanguage} />}
+            {result.analysis && !isForm && resultView === 'analysis' && <DocumentAnalysis analysis={result.analysis} onDownloadTable={downloadTable} downloadingTable={downloadingTable} onNotice={setNotice} />}
+            {(!result.analysis || (!isForm && resultView === 'text')) && <>
             {result.text ? <>
               <div className="ocr-result-heading">
                 <label htmlFor="ocr-text">Extracted text</label>
                 <div className="ocr-result-actions">
                   <button className="page-button" type="button" onClick={copyText}>Copy text</button>
-                  <button className="page-button" type="button" onClick={downloadText} disabled={isDownloading}>{isDownloading ? 'Downloading…' : 'Download .txt'}</button>
+                  <button className="page-button" type="button" onClick={() => downloadResult()} disabled={isDownloading}>{isDownloading ? 'Downloading…' : 'Download .txt'}</button>
                 </div>
               </div>
-              <textarea id="ocr-text" className="ocr-text" value={result.text} readOnly rows={12} spellCheck={false} lang={result.language === 'eng' ? 'en' : 'km'} />
+              <textarea id="ocr-text" className="ocr-text" value={result.text} readOnly rows={12} spellCheck={false} lang={resultLanguage === 'eng' ? 'en' : 'km'} />
               <p className="ocr-description">Review extracted text against the original, especially names and numbers.</p>
             </> : <p className="ocr-description">No readable text was found. Try a clearer scan or select another language.</p>}
             </>}
