@@ -1,0 +1,47 @@
+x-app: &app
+  build:
+    context: .
+    dockerfile: infrastructure/Dockerfile
+    target: app
+  environment:
+    APP_ENV: production
+    APP_DEBUG: "false"
+    LOG_CHANNEL: stderr
+    DB_CONNECTION: sqlite
+    DB_DATABASE: /var/lib/khmerdocs/database.sqlite
+  volumes:
+    - state:/var/lib/khmerdocs
+    - documents:/srv/khmerdocs/backend/storage/app/private
+
+services:
+  init:
+    <<: *app
+    command: ["init"]
+  api:
+    <<: *app
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    restart: unless-stopped
+  worker:
+    <<: *app
+    command: ["php", "artisan", "queue:work", "ocr", "--queue=ocr", "--tries=1", "--timeout=330"]
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    stop_grace_period: 340s
+  web:
+    build:
+      context: .
+      dockerfile: infrastructure/Dockerfile
+      target: web
+    ports:
+      - "127.0.0.1:8080:80"
+    depends_on:
+      - api
+    restart: unless-stopped
+
+volumes:
+  state:
+  documents:
