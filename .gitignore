@@ -22,3 +22,6 @@ dist/
 # Editor and OS files
 .DS_Store
 Thumbs.db
+
+# Nested local checkout
+/Khmer-OCR-Document-Management-/
