@@ -85,7 +85,31 @@ To compare form preprocessing options (raw, deskew, denoise/threshold, combined)
 docker compose up --build
 ```
 
-Open `http://127.0.0.1:8080`. The stack builds the frontend into an nginx image and runs the Laravel API (PHP-FPM) and the OCR queue worker from one image that includes Tesseract with Khmer and English data. A one-time `init` service generates the application key and runs migrations before the API and worker start. The SQLite database, application key, and uploaded documents are kept in the `state` and `documents` volumes. The web port is bound to localhost only.
+Open `http://127.0.0.1:8080`. The stack builds the frontend into an nginx image and runs the Laravel API (PHP-FPM) and the OCR queue worker from one image that includes Tesseract with Khmer and English data. A one-time `init` service generates the application key and runs migrations before the API and worker start. The SQLite database, application key, and uploaded documents are kept in the `state` and `documents` volumes. Health checks monitor `api`, `worker`, and `web`, and the web port is bound to localhost only.
+
+### Deploy to a Linux VPS with HTTPS
+
+1. Install Docker, Docker Compose, Caddy, and Git on an Ubuntu server (2 GB RAM minimum recommended for Tesseract OCR):
+
+```bash
+sudo apt-get update
+sudo apt-get install -y docker.io docker-compose-v2 caddy git
+sudo systemctl enable --now docker caddy
+```
+
+2. Clone the repository and start the services in the background:
+
+```bash
+git clone https://github.com/phearunpo/Khmer-OCR-Document-Management-.git khmerdocs
+cd khmerdocs
+docker compose up -d --build
+```
+
+3. Point your domain's DNS A record to the server IP, copy `infrastructure/Caddyfile.example` to `/etc/caddy/Caddyfile`, replace `ocr.example.com` with your domain, and reload Caddy (`sudo systemctl reload caddy`). Caddy automatically provisions HTTPS and proxies to `127.0.0.1:8080`.
+
+4. To deploy updates later: `git pull && docker compose up -d --build`.
+
+5. To back up the SQLite database, `app.key`, and uploaded documents while the stack is running, run `./infrastructure/backup.sh` (writes to `./backups/<timestamp>/`, which is git-ignored). Keep backups private.
 
 ## Authentication and document API
 

@@ -1,0 +1,7 @@
+# Copy to /etc/caddy/Caddyfile on your VPS and replace the domain name.
+# Caddy obtains and renews HTTPS certificates automatically.
+
+ocr.example.com {
+    encode zstd gzip
+    reverse_proxy 127.0.0.1:8080
+}
