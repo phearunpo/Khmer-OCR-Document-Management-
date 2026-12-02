@@ -53,6 +53,49 @@ class DocumentOcrTest(unittest.TestCase):
             result = recognize(path, "eng")
         self.assertEqual(1, result["pages"])
 
+    def test_native_form_and_structured_pdfs_work_without_tesseract(self):
+        path = self.directory / "native.pdf"
+        with pymupdf.open() as document:
+            document.new_page().insert_text((50, 60), "Full name: Dara Sok")
+            document.save(path)
+        with patch("process_document.subprocess.run") as run, contextlib.redirect_stdout(io.StringIO()):
+            for mode in ("form", "structured"):
+                with self.subTest(mode=mode):
+                    result = recognize(path, "khm+eng", tesseract="missing-test-engine", mode=mode)
+                    self.assertIn("Full name: Dara Sok", result["text"])
+                    if mode == "form":
+                        self.assertEqual("Dara Sok", result["analysis"]["fields"]["full_name_kh"]["value"])
+            run.assert_not_called()
+
+    def test_mixed_form_checks_languages_once_for_scanned_pages(self):
+        path = self.directory / "mixed.pdf"
+        with pymupdf.open() as document:
+            document.new_page().insert_text((50, 60), "Full name: Dara Sok")
+            with pymupdf.open() as scan:
+                page = scan.new_page()
+                page.insert_text((50, 60), "Address: Phnom Penh")
+                image = page.get_pixmap().tobytes("png")
+            for _ in range(2):
+                page = document.new_page()
+                page.insert_image(page.rect, stream=image)
+            document.save(path)
+
+        def process(command, **kwargs):
+            if "--list-langs" in command:
+                return self.successful_process(command, **kwargs)
+            output = "level\tleft\ttop\twidth\theight\tconf\ttext\n5\t50\t60\t200\t15\t95\tAddress: Phnom Penh\n"
+            return subprocess.CompletedProcess(command, 0, stdout=output)
+
+        with patch("process_document.find_tesseract", return_value="tesseract"), patch(
+            "process_document.subprocess.run", side_effect=process
+        ) as run, contextlib.redirect_stdout(io.StringIO()):
+            result = recognize(path, "eng", mode="form")
+        commands = [call.args[0] for call in run.call_args_list]
+        self.assertEqual([True, False, False], ["--list-langs" in command for command in commands])
+        self.assertEqual(3, result["pages"])
+        self.assertEqual(2, result["text"].count("Address: Phnom Penh"))
+        self.assertEqual("Dara Sok", result["analysis"]["fields"]["full_name_kh"]["value"])
+
     def test_limits_rendered_pixels_and_cleans_temporary_images(self):
         path = self.pdf(large=True)
         images = []

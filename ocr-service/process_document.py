@@ -35,6 +35,18 @@ def find_tesseract(executable):
     raise OcrError("Text recognition is unavailable. Please contact your administrator.")
 
 
+def require_tesseract(tesseract, language, data_options):
+    executable = find_tesseract(tesseract)
+    available = subprocess.run(
+        [executable, *data_options, "--list-langs"],
+        capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=15,
+        creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
+    )
+    if available.returncode != 0 or not set(language.split("+")).issubset(set(available.stdout.splitlines())):
+        raise OcrError("Recognition for this language is unavailable. Please contact your administrator.")
+    return executable
+
+
 def recognize(path, language, tesseract="tesseract", tessdata=None, max_pages=25, page_timeout=60, mode="text"):
     import pymupdf
 
@@ -48,15 +60,8 @@ def recognize(path, language, tesseract="tesseract", tessdata=None, max_pages=25
     if source.stat().st_size > MAX_FILE_BYTES:
         raise OcrError("Text recognition supports files up to 10 MB.")
 
-    executable = find_tesseract(tesseract)
+    executable = None
     data_options = ["--tessdata-dir", str(tessdata)] if tessdata else []
-    available = subprocess.run(
-        [executable, *data_options, "--list-langs"],
-        capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=15,
-        creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
-    )
-    if available.returncode != 0 or not set(language.split("+")).issubset(set(available.stdout.splitlines())):
-        raise OcrError("Recognition for this language is unavailable. Please contact your administrator.")
 
     # PyMuPDF identifies extensionless uploads by their contents.
     with pymupdf.open(source) as document:
@@ -101,6 +106,8 @@ def recognize(path, language, tesseract="tesseract", tessdata=None, max_pages=25
                         form_matches.extend(matches)
                         emit("page", page=index + 1, pages=document.page_count)
                         continue
+                if executable is None:
+                    executable = require_tesseract(tesseract, language, data_options)
                 area = page.rect.width * page.rect.height
                 if not math.isfinite(area) or area <= 0:
                     raise OcrError("A page in this document could not be read.")
