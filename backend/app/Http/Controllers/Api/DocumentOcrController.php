@@ -31,12 +31,9 @@ class DocumentOcrController extends Controller
                 'ocr_run_id' => $runId,
                 'ocr_language' => $request->validated('language'),
                 'ocr_mode' => $request->validated('mode', 'text'),
-                'ocr_analysis' => null,
-                'ocr_text' => null,
                 'ocr_error' => null,
                 'ocr_pages' => null,
                 'ocr_processed_pages' => 0,
-                'ocr_completed_at' => null,
             ]);
 
         if ($updated === 0) {
@@ -62,7 +59,7 @@ class DocumentOcrController extends Controller
     public function download(Request $request, int $document): StreamedResponse
     {
         $document = $request->user()->documents()->findOrFail($document);
-        abort_unless($document->ocr_status === 'completed', 409, 'Extract text before downloading it.');
+        abort_if($document->ocr_text === null, 409, 'Extract text before downloading it.');
 
         return response()->streamDownload(function () use ($document): void {
             echo $document->ocr_text;
@@ -75,7 +72,7 @@ class DocumentOcrController extends Controller
     public function downloadTable(Request $request, int $document, string $table): StreamedResponse
     {
         $document = $request->user()->documents()->findOrFail($document);
-        abort_unless($document->ocr_status === 'completed', 409, 'Analyze the document before downloading tables.');
+        abort_if($document->ocr_analysis === null && $document->ocr_status !== 'completed', 409, 'Analyze the document before downloading tables.');
         $selected = null;
 
         foreach ($document->ocr_analysis['pages'] ?? [] as $page) {

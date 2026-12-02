@@ -189,6 +189,8 @@ class DocumentOcrApiTest extends TestCase
     #[TestWith(['png', 'text'])]
     #[TestWith(['pdf', 'structured'])]
     #[TestWith(['png', 'structured'])]
+    #[TestWith(['pdf', 'form'])]
+    #[TestWith(['png', 'form'])]
     public function test_real_engine_extracts_text_through_the_api(string $format, string $mode): void
     {
         if (getenv('RUN_OCR_INTEGRATION') !== '1') {
@@ -214,6 +216,9 @@ for y in ys:
 for r, values in enumerate([['Time', 'Activity'], ['08:00', 'Registration'], ['09:00', 'Workshop']]):
     for c, value in enumerate(values):
         page.insert_text((xs[c] + 8, ys[r] + 24), value, fontsize=14)
+page.insert_text((40, 300), "Full name: Dara", fontsize=18)
+page.insert_text((40, 340), "Date of birth: 14/08/2003", fontsize=18)
+page.insert_text((40, 380), "Address: Phnom Penh", fontsize=18)
 if sys.argv[2] == "png":
     page.get_pixmap(dpi=200).save(sys.argv[1])
 else:
@@ -235,6 +240,13 @@ PYTHON;
         $this->getJson('/api/documents/'.$document->id.'/ocr/download')->assertOk()
             ->assertStreamedContent($document->fresh()->ocr_text);
 
+        if ($mode === 'form') {
+            $this->getJson('/api/documents/'.$document->id.'/ocr')->assertOk()
+                ->assertJsonPath('data.analysis.fields.full_name_kh.value', 'Dara')
+                ->assertJsonPath('data.analysis.fields.dob.value', '14/08/2003')
+                ->assertJsonPath('data.analysis.fields.address.page', 1);
+        }
+
         if ($mode === 'structured') {
             $this->getJson('/api/documents/'.$document->id.'/ocr')->assertOk()
                 ->assertJsonPath('data.mode', 'structured')
@@ -249,7 +261,7 @@ PYTHON;
         }
     }
 
-    public function test_analysis_mode_is_queued_and_previous_analysis_is_cleared(): void
+    public function test_analysis_mode_is_queued_and_previous_analysis_is_preserved(): void
     {
         Queue::fake([ProcessDocumentOcr::class]);
         $user = User::factory()->create();
@@ -259,9 +271,9 @@ PYTHON;
         Sanctum::actingAs($user);
 
         $this->postJson('/api/documents/'.$document->id.'/ocr', ['language' => 'khm+eng', 'mode' => 'structured'])
-            ->assertAccepted()->assertJsonPath('data.mode', 'structured')->assertJsonPath('data.analysis', null);
+            ->assertAccepted()->assertJsonPath('data.mode', 'structured')->assertJsonPath('data.analysis', $this->analysisFixture());
 
-        $this->assertDatabaseHas('documents', ['id' => $document->id, 'ocr_mode' => 'structured', 'ocr_analysis' => null]);
+        $this->getJson('/api/documents/'.$document->id.'/ocr/tables/p1-t1/download')->assertOk();
         Queue::assertPushed(ProcessDocumentOcr::class, 1);
     }
 

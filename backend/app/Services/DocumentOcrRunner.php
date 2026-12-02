@@ -71,6 +71,17 @@ class DocumentOcrRunner
             return ['text' => $result['text'], 'pages' => $result['pages'], 'analysis' => $analysis];
         }
 
+        if ($mode === 'form') {
+            $analysis = $result['analysis'] ?? [];
+            if (($analysis['doc_type'] ?? null) !== 'admin_request_form'
+                || ($analysis['page_count'] ?? null) !== $result['pages']
+                || ! isset($analysis['fields']['full_name_kh'], $analysis['fields']['dob'], $analysis['fields']['address'])) {
+                throw new OcrException('Form fields could not be read. Please try again.');
+            }
+
+            return ['text' => $result['text'], 'pages' => $result['pages'], 'analysis' => $analysis];
+        }
+
         return ['text' => $result['text'], 'pages' => $result['pages']];
     }
 }

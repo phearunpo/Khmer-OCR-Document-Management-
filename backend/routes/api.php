@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\DocumentController;
 use App\Http\Controllers\Api\DocumentOcrController;
+use App\Http\Controllers\Api\FormReviewController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -56,6 +57,8 @@ Route::middleware('auth:sanctum')->group(function (): void {
         ->name('documents.ocr.show');
     Route::post('/documents/{document}/ocr', [DocumentOcrController::class, 'store'])
         ->middleware('throttle:12,1')->name('documents.ocr.store');
+    Route::put('/documents/{document}/ocr/form', [FormReviewController::class, 'update']);
+    Route::get('/documents/{document}/ocr/form/download', [FormReviewController::class, 'download']);
     Route::get('/documents/{document}/ocr/download', [DocumentOcrController::class, 'download'])
         ->name('documents.ocr.download');
     Route::get('/documents/{document}/ocr/tables/{table}/download', [DocumentOcrController::class, 'downloadTable'])

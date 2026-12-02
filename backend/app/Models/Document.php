@@ -22,6 +22,7 @@ class Document extends Model
             'ocr_pages' => 'integer',
             'ocr_processed_pages' => 'integer',
             'ocr_analysis' => 'array',
+            'verified_form' => 'array',
         ];
     }
 

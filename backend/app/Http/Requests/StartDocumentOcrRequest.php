@@ -25,7 +25,7 @@ class StartDocumentOcrRequest extends FormRequest
     {
         return [
             'language' => ['required', 'string', Rule::in(['khm+eng', 'khm', 'eng'])],
-            'mode' => ['sometimes', 'string', Rule::in(['text', 'structured'])],
+            'mode' => ['sometimes', 'string', Rule::in(['text', 'structured', 'form'])],
         ];
     }
 }

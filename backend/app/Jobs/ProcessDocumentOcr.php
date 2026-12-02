@@ -61,6 +61,8 @@ class ProcessDocumentOcr implements ShouldQueue
             (clone $query)->where('ocr_status', 'processing')->update([
                 'ocr_status' => 'completed',
                 'ocr_text' => $result['text'],
+                'ocr_result_language' => $document->ocr_language,
+                'form_revision' => $document->ocr_mode === 'form' ? $this->runId : null,
                 'ocr_analysis' => isset($result['analysis']) ? json_encode($result['analysis'], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE) : null,
                 'ocr_pages' => $result['pages'],
                 'ocr_processed_pages' => $result['pages'],
