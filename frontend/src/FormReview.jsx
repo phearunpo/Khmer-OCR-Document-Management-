@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import pdfWorker from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
 import {
+  FORM_FIELD_COUNT,
   FORM_FIELD_LABELS,
   applyFieldEdit,
   bboxOverlayStyle,
@@ -8,6 +9,7 @@ import {
   confirmedFieldCount,
   fieldMetaText,
   isConflictError,
+  normalizeFormFields,
   saveFormReviewLabel,
   saveFormReviewNotice,
 } from './formReview.js'
@@ -94,13 +96,14 @@ function FormSource({ selectedDocument, token, downloadApi, page, bbox, onSessio
 }
 
 export default function FormReview({ result, selectedDocument, token, requestApi, downloadApi, onSaved, onSessionExpired, disabled }) {
-  const [fields, setFields] = useState(result.analysis.fields)
+  const [initialFields] = useState(() => normalizeFormFields(result.analysis.fields))
+  const [fields, setFields] = useState(initialFields)
   const [selected, setSelected] = useState('full_name_kh')
   const [page, setPage] = useState(fields.full_name_kh.page ?? 1)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const count = confirmedFieldCount(fields)
-  const dirty = fields !== result.analysis.fields
+  const dirty = fields !== initialFields
   const pageCount = result.analysis.page_count
 
   function select(key) {
@@ -139,7 +142,7 @@ export default function FormReview({ result, selectedDocument, token, requestApi
         bbox={fields[selected].page === page ? fields[selected].bbox : null} />
     </div>
     <div>
-      <header className="form-section-heading"><h3>Review fields</h3><span>{count} of 3 confirmed</span></header>
+      <header className="form-section-heading"><h3>Review fields</h3><span>{count} of {FORM_FIELD_COUNT} confirmed</span></header>
       <fieldset disabled={disabled || saving} className="form-fields">
         {Object.entries(FORM_FIELD_LABELS).map(([key, label]) => {
           const field = fields[key]

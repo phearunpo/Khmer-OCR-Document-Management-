@@ -10,13 +10,16 @@ use Illuminate\Support\Str;
 
 class FormReviewController extends Controller
 {
+    private const FIELD_KEYS = ['full_name_kh', 'sex', 'dob', 'id_number', 'phone', 'address'];
+
     public function update(Request $request, int $document): DocumentOcrResource
     {
         $ownerDocuments = $request->user()->documents();
         $record = (clone $ownerDocuments)->findOrFail($document);
+        $fieldList = implode(',', self::FIELD_KEYS);
         $data = $request->validate([
             'revision' => ['required', 'uuid'],
-            'fields' => ['required', 'array:full_name_kh,dob,address', 'required_array_keys:full_name_kh,dob,address'],
+            'fields' => ['required', 'array:'.$fieldList, 'required_array_keys:'.$fieldList],
             'fields.*' => ['required', 'array:value,confirmed'],
             'fields.*.value' => ['present', 'nullable', 'string', 'max:2000'],
             'fields.*.confirmed' => ['required', 'boolean'],
@@ -27,7 +30,12 @@ class FormReviewController extends Controller
             'This form has changed. Refresh before saving your corrections.');
 
         $verified = true;
-        foreach ($data['fields'] as $key => $edit) {
+        foreach (self::FIELD_KEYS as $key) {
+            $edit = $data['fields'][$key];
+            $analysis['fields'][$key] = array_merge([
+                'value' => '', 'recognized_value' => '', 'confirmed' => false,
+                'confidence' => null, 'page' => null, 'bbox' => null,
+            ], $analysis['fields'][$key] ?? []);
             $analysis['fields'][$key]['value'] = $edit['value'] ?? '';
             $analysis['fields'][$key]['confirmed'] = (bool) $edit['confirmed'];
             $verified = $verified && $analysis['fields'][$key]['confirmed'];

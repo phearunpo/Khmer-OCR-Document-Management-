@@ -73,7 +73,7 @@ def measure(manifest, tessdata, language):
         for sample in samples:
             truth = normalize(sample["text"])
             if not truth or set(sample["fields"]) != set(LABELS):
-                raise ValueError("Each photo needs its full transcript and the three expected fields.")
+                raise ValueError("Each photo needs its full transcript and all expected form fields.")
             photo = manifest.parent / sample["image"]
             image = cv2.imdecode(np.frombuffer(photo.read_bytes(), dtype=np.uint8), cv2.IMREAD_COLOR)
             if image is None:
@@ -102,11 +102,13 @@ def demo_manifest(directory, font):
 
     if not font.is_file():
         raise ValueError("Select an installed Khmer TrueType font with --font.")
-    labels = ["ឈ្មោះ", "ថ្ងៃខែឆ្នាំកំណើត", "ទីលំនៅ"]
-    fields = dict(zip(LABELS, ("សុខ ដារា", "១៤/០៨/២០០៣", "ភ្នំពេញ")))
-    lines = [f"{label}៖ {value}" for label, value in zip(labels, fields.values())]
+    labels = ["ឈ្មោះ", "ភេទ", "ថ្ងៃខែឆ្នាំកំណើត", "អត្តសញ្ញាណប័ណ្ណ", "ទូរស័ព្ទ", "ទីលំនៅ"]
+    raw_values = ("សុខ ដារា", "ប្រុស", "១៤/០៨/២០០៣", "012345678", "012 345 678", "ភ្នំពេញ")
+    expected = ("សុខ ដារា", "ប្រុស", "2003-08-14", "012345678", "012 345 678", "ភ្នំពេញ")
+    fields = dict(zip(LABELS, expected))
+    lines = [f"{label}៖ {value}" for label, value in zip(labels, raw_values)]
     with pymupdf.open() as document:
-        page = document.new_page(width=480, height=250)
+        page = document.new_page(width=480, height=340)
         page.insert_htmlbox(page.rect + (20, 15, -20, -15), "".join(f"<p>{line}</p>" for line in lines),
                             css=f"@font-face {{font-family: kh; src: url('{font.name}');}} body {{font-family: kh; font-size: 19px;}}",
                             archive=pymupdf.Archive(str(font.parent)))

@@ -18,7 +18,7 @@ class FormReviewTest extends TestCase
     public function test_owner_can_save_drafts_and_export_only_confirmed_fields(): void
     {
         $user = User::factory()->create();
-        $fields = array_fill_keys(['full_name_kh', 'dob', 'address'], [
+        $fields = array_fill_keys(['full_name_kh', 'sex', 'dob', 'id_number', 'phone', 'address'], [
             'value' => '', 'recognized_value' => '', 'confirmed' => false, 'confidence' => null, 'page' => null, 'bbox' => null,
         ]);
         $revision = (string) Str::uuid();
@@ -37,10 +37,15 @@ class FormReviewTest extends TestCase
         $this->getJson($url.'/download')->assertConflict();
         $this->putJson($url, ['revision' => $revision, 'fields' => $edits])->assertConflict();
 
+        $edits['sex'] = ['value' => 'ប្រុស', 'confirmed' => true];
         $edits['dob']['confirmed'] = true;
+        $edits['id_number'] = ['value' => '012345678', 'confirmed' => true];
+        $edits['phone'] = ['value' => '012 345 678', 'confirmed' => true];
         $edits['address'] = ['value' => 'ភ្នំពេញ', 'confirmed' => true];
         $this->putJson($url, ['revision' => $draft->json('data.form_revision'), 'fields' => $edits])->assertOk();
         $this->getJson($url.'/download')->assertOk()->assertJsonPath('fields.address.value', 'ភ្នំពេញ')
+            ->assertJsonPath('fields.sex.value', 'ប្រុស')->assertJsonPath('fields.id_number.value', '012345678')
+            ->assertJsonPath('fields.phone.value', '012 345 678')
             ->assertJsonPath('fields.dob.value', '')->assertJsonPath('fields.dob.confirmed', true);
         Queue::fake();
         $this->postJson('/api/documents/'.$document->id.'/ocr', ['language' => 'khm', 'mode' => 'form'])

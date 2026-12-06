@@ -11,6 +11,7 @@ import {
   fieldMetaText,
   isConflictError,
   isFormVerified,
+  normalizeFormFields,
   saveFormReviewLabel,
   saveFormReviewNotice,
 } from '../src/formReview.js'
@@ -26,14 +27,41 @@ function sampleFields(overrides = {}) {
       bbox: [0.1, 0.2, 0.6, 0.25],
       ...overrides.full_name_kh,
     },
+    sex: {
+      value: 'ប្រុស',
+      recognized_value: 'ប្រុស',
+      confirmed: false,
+      confidence: 88,
+      page: 1,
+      bbox: [0.1, 0.26, 0.3, 0.29],
+      ...overrides.sex,
+    },
     dob: {
-      value: '01/02/1995',
-      recognized_value: '01/02/1995',
+      value: '2003-08-14',
+      recognized_value: '១៤/០៨/២០០៣',
       confirmed: false,
       confidence: null,
       page: 1,
       bbox: [0.1, 0.3, 0.4, 0.35],
       ...overrides.dob,
+    },
+    id_number: {
+      value: '012345678',
+      recognized_value: '012345678',
+      confirmed: false,
+      confidence: 95,
+      page: 1,
+      bbox: [0.1, 0.36, 0.45, 0.4],
+      ...overrides.id_number,
+    },
+    phone: {
+      value: '012 345 678',
+      recognized_value: '012 345 678',
+      confirmed: false,
+      confidence: 91,
+      page: 1,
+      bbox: [0.1, 0.42, 0.45, 0.46],
+      ...overrides.phone,
     },
     address: {
       value: '',
@@ -47,7 +75,7 @@ function sampleFields(overrides = {}) {
   }
 }
 
-test('FormReview renders Khmer labels, confirmation count, metadata, bbox highlight, and escapes values', async () => {
+test('FormReview renders all six Khmer labels, confirmation count, metadata, bbox highlight, and escapes values', async () => {
   const server = await createServer({ server: { middlewareMode: true, watch: null }, appType: 'custom', logLevel: 'silent' })
   try {
     const { default: FormReview } = await server.ssrLoadModule('/src/FormReview.jsx')
@@ -73,11 +101,14 @@ test('FormReview renders Khmer labels, confirmation count, metadata, bbox highli
       disabled: false,
     }))
     assert.match(html, /Full name · ឈ្មោះ/)
+    assert.match(html, /Gender · ភេទ/)
     assert.match(html, /Date of birth · ថ្ងៃខែឆ្នាំកំណើត/)
+    assert.match(html, /National ID · អត្តសញ្ញាណប័ណ្ណ/)
+    assert.match(html, /Phone · ទូរស័ព្ទ/)
     assert.match(html, /Address · អាសយដ្ឋាន/)
-    assert.match(html, /1 of 3 confirmed/)
+    assert.match(html, /1 of 6 confirmed/)
     assert.match(html, /Page 1 · OCR score 92\.5\/100/)
-    assert.match(html, /Page 1 · PDF text/)
+    assert.match(html, /Page 1 · PDF text · OCR: ១៤\/០៨\/២០០៣/)
     assert.match(html, /Locate this field on the original\./)
     assert.match(html, /Confirm value is blank/)
     assert.match(html, /Save review draft/)
@@ -104,7 +135,10 @@ test('FormReview renders verified save label when all fields are confirmed and d
         doc_type: 'admin_request_form',
         fields: sampleFields({
           full_name_kh: { confirmed: true, bbox: null, page: null },
+          sex: { confirmed: true },
           dob: { confirmed: true },
+          id_number: { confirmed: true },
+          phone: { confirmed: true },
           address: { value: 'ភ្នំពេញ', confirmed: true },
         }),
       },
@@ -119,13 +153,26 @@ test('FormReview renders verified save label when all fields are confirmed and d
       onSessionExpired: () => {},
       disabled: true,
     }))
-    assert.match(html, /3 of 3 confirmed/)
+    assert.match(html, /6 of 6 confirmed/)
     assert.match(html, /Save verified form/)
     assert.match(html, /<fieldset disabled="" class="form-fields">/)
     assert.doesNotMatch(html, /class="field-location"/)
   } finally {
     await server.close()
   }
+})
+
+test('normalizeFormFields backfills missing keys for older 3-field analyses', () => {
+  const normalized = normalizeFormFields({
+    full_name_kh: { value: 'សុខ ដារា', recognized_value: 'សុខ ដារា', confirmed: true, confidence: 90, page: 1, bbox: null },
+    dob: { value: '2003-08-14', recognized_value: '១៤/០៨/២០០៣', confirmed: false, confidence: null, page: 1, bbox: null },
+    address: { value: 'ភ្នំពេញ', recognized_value: 'ភ្នំពេញ', confirmed: false, confidence: null, page: 1, bbox: null },
+  })
+  assert.equal(normalized.full_name_kh.value, 'សុខ ដារា')
+  assert.equal(normalized.sex.value, '')
+  assert.equal(normalized.id_number.value, '')
+  assert.equal(normalized.phone.value, '')
+  assert.equal(confirmedFieldCount(normalized), 1)
 })
 
 test('editing a field returns a new object and tracks confirmation counts accurately', () => {
@@ -140,12 +187,11 @@ test('editing a field returns a new object and tracks confirmation counts accura
   assert.equal(edited.full_name_kh.confirmed, false)
   assert.equal(confirmedFieldCount(edited), 0)
 
-  const verified = applyFieldEdit(
-    applyFieldEdit(applyFieldEdit(edited, 'full_name_kh', { confirmed: true }), 'dob', { confirmed: true }),
-    'address',
-    { confirmed: true },
-  )
-  assert.equal(confirmedFieldCount(verified), 3)
+  let verified = edited
+  for (const key of ['full_name_kh', 'sex', 'dob', 'id_number', 'phone', 'address']) {
+    verified = applyFieldEdit(verified, key, { confirmed: true })
+  }
+  assert.equal(confirmedFieldCount(verified), 6)
   assert.equal(isFormVerified(verified), true)
 })
 
@@ -156,7 +202,10 @@ test('buildFormReviewPayload sends only revision and field values/confirmations'
     revision: '33333333-3333-4333-8333-333333333333',
     fields: {
       full_name_kh: { value: 'សុខ ដារ៉ា', confirmed: true },
-      dob: { value: '01/02/1995', confirmed: false },
+      sex: { value: 'ប្រុស', confirmed: false },
+      dob: { value: '2003-08-14', confirmed: false },
+      id_number: { value: '012345678', confirmed: false },
+      phone: { value: '012 345 678', confirmed: false },
       address: { value: '', confirmed: false },
     },
   })
@@ -166,7 +215,10 @@ test('save button labels, notices, metadata text, bbox style, and conflict detec
   const draft = sampleFields()
   const verified = sampleFields({
     full_name_kh: { confirmed: true },
+    sex: { confirmed: true },
     dob: { confirmed: true },
+    id_number: { confirmed: true },
+    phone: { confirmed: true },
     address: { confirmed: true },
   })
 
@@ -177,7 +229,7 @@ test('save button labels, notices, metadata text, bbox style, and conflict detec
   assert.equal(saveFormReviewNotice(verified), 'Verified form saved.')
 
   assert.equal(fieldMetaText(draft.full_name_kh), 'Page 1 · OCR score 92.5/100')
-  assert.equal(fieldMetaText(draft.dob), 'Page 1 · PDF text')
+  assert.equal(fieldMetaText(draft.dob), 'Page 1 · PDF text · OCR: ១៤/០៨/២០០៣')
   assert.equal(fieldMetaText(draft.address), 'Locate this field on the original.')
 
   assert.deepEqual(bboxOverlayStyle([0.1, 0.25, 0.6, 0.5]), {

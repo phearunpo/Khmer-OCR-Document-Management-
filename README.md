@@ -75,7 +75,7 @@ Tables can be copied to a spreadsheet or downloaded as UTF-8 CSV. Source merged 
 
 ### Administrative form review
 
-Choose **Administrative form** to read a single request form. The OCR service looks for Khmer or English labels for **full name**, **date of birth**, and **address** and returns each value with its page, position, and OCR score. If a label is missing or appears more than once, the field is left blank rather than guessed. The review screen shows the original page beside the fields, highlights where each value was found, and lets you correct and confirm every field, including blank ones. When all three fields are confirmed and saved, **Download verified JSON** exports a snapshot with the verification time. Corrections are tied to the current result: if the document is analyzed again or changed elsewhere, saving returns a conflict and asks you to load the latest result. While a document is being analyzed again, the last successful result remains visible.
+Choose **Administrative form** to read a single request form. The OCR service looks for Khmer or English labels for **full name**, **gender**, **date of birth**, **national ID**, **phone**, and **address** and returns each value with its page, position, and OCR score. Numeric dates of birth (including Khmer digits such as `១៤/០៨/២០០៣`) are normalized to `YYYY-MM-DD` while keeping the original text in `recognized_value`. If a label is missing or appears more than once, the field is left blank rather than guessed. The review screen shows the original page beside the fields, highlights where each value was found, and lets you correct and confirm every field, including blank ones. When all six fields are confirmed and saved, **Download verified JSON** exports a snapshot with the verification time. Corrections are tied to the current result: if the document is analyzed again or changed elsewhere, saving returns a conflict and asks you to load the latest result. While a document is being analyzed again, the last successful result remains visible.
 
 To compare form preprocessing options (raw, deskew, denoise/threshold, combined), install `ocr-service/requirements-benchmark.txt` and run `python benchmark_forms.py --manifest path/to/manifest.json` from `ocr-service`, or `--demo` to generate a synthetic Khmer sample (uses `--font`, default `C:/Windows/Fonts/KhmerOS.ttf`). The manifest lists images with their expected `text` and `fields`; the script prints aggregate accuracy metrics as JSON.
 
@@ -100,7 +100,7 @@ sudo systemctl enable --now docker caddy
 2. Clone the repository and start the services in the background:
 
 ```bash
-git clone https://github.com/phearunpo/Khmer-OCR-Document-Management-.git khmerdocs
+git clone https://github.com/Therealphearun/Khmer-OCR-Document-Management-.git khmerdocs
 cd khmerdocs
 docker compose up -d --build
 ```
@@ -135,7 +135,7 @@ Register in the frontend or sign in with an existing user account. For direct AP
 | `GET` | `/api/documents/{id}` | Return metadata for one document owned by the authenticated user |
 | `POST` | `/api/documents/{id}/ocr` | Queue recognition with `language=khm+eng`, `khm`, or `eng`, and optional `mode=text`, `structured`, or `form`; returns 202, or 409 when already queued/processing |
 | `GET` | `/api/documents/{id}/ocr` | Read recognition status, page progress, errors, the last successful text/analysis, `result_language`, `form_revision`, and `verified_at` |
-| `PUT` | `/api/documents/{id}/ocr/form` | Save form corrections with the current `revision` and `fields.full_name_kh`, `fields.dob`, `fields.address` (each `value` and `confirmed`); returns 409 if the result has changed |
+| `PUT` | `/api/documents/{id}/ocr/form` | Save form corrections with the current `revision` and `fields` (`full_name_kh`, `sex`, `dob`, `id_number`, `phone`, `address`, each with `value` and `confirmed`); returns 409 if the result has changed |
 | `GET` | `/api/documents/{id}/ocr/form/download` | Download the verified form as JSON once all fields are confirmed and saved |
 | `GET` | `/api/documents/{id}/ocr/download` | Download completed text as a private UTF-8 `.txt` file |
 | `GET` | `/api/documents/{id}/ocr/tables/{table}/download` | Download an owned completed table, such as `p1-t1`, as UTF-8 CSV |

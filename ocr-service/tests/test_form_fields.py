@@ -1,6 +1,6 @@
 import unittest
 
-from form_fields import form_analysis, read_form_page
+from form_fields import form_analysis, normalize_dob, read_form_page
 
 
 def word(text, y, score=78):
@@ -9,16 +9,34 @@ def word(text, y, score=78):
 
 class FormFieldsTest(unittest.TestCase):
     def test_khmer_anchors_and_native_text_without_synthetic_confidence(self):
-        words = [word("គោត្តនាម និង នាម៖ សុខ ដារា", 5), word("ថ្ងៃខែឆ្នាំកំណើត៖ ១៤/០៨/២០០៣", 25, None)]
+        words = [
+            word("គោត្តនាម និង នាម៖ សុខ ដារា", 5),
+            word("ភេទ៖ ប្រុស", 15),
+            word("ថ្ងៃខែឆ្នាំកំណើត៖ ១៤/០៨/២០០៣", 25, None),
+            word("លេខអត្តសញ្ញាណប័ណ្ណ៖ 012345678", 35),
+            word("លេខទូរស័ព្ទ៖ 012 345 678", 45),
+        ]
         text, matches = read_form_page(words, 2, 100, 100)
         fields = form_analysis(matches, 2)["fields"]
         self.assertIn("១៤/០៨/២០០៣", text)
         self.assertEqual("សុខ ដារា", fields["full_name_kh"]["value"])
         self.assertEqual([0.1, 0.05, 0.9, 0.15], fields["full_name_kh"]["bbox"])
+        self.assertEqual("ប្រុស", fields["sex"]["value"])
+        self.assertEqual("2003-08-14", fields["dob"]["value"])
+        self.assertEqual("១៤/០៨/២០០៣", fields["dob"]["recognized_value"])
         self.assertEqual(2, fields["dob"]["page"])
         self.assertIsNone(fields["dob"]["confidence"])
+        self.assertEqual("012345678", fields["id_number"]["value"])
+        self.assertEqual("012 345 678", fields["phone"]["value"])
         self.assertEqual("", fields["address"]["value"])
         self.assertIsNone(fields["address"]["bbox"])
+
+    def test_normalize_dob_handles_khmer_ascii_and_invalid_dates(self):
+        self.assertEqual("2003-08-14", normalize_dob("១៤/០៨/២០០៣"))
+        self.assertEqual("1995-03-05", normalize_dob("5-3-1995"))
+        self.assertEqual("1999-12-31", normalize_dob("1999.12.31"))
+        self.assertEqual("31/02/2000", normalize_dob("31/02/2000"))
+        self.assertEqual("១៤ សីហា ២០០៣", normalize_dob("១៤ សីហា ២០០៣"))
 
     def test_ambiguous_repeated_fields_require_manual_entry(self):
         _, matches = read_form_page([word("Name: Dara", 5), word("Name: Other", 35)], 1, 100, 100)

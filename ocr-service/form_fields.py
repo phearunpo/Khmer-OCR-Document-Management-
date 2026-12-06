@@ -1,4 +1,5 @@
 """Read labeled values from a single administrative request form."""
+from datetime import date
 import re
 import unicodedata
 
@@ -6,9 +7,32 @@ from document_analysis import box, visual_lines
 
 LABELS = {
     "full_name_kh": ("គោត្តនាមនិងនាម", "នាមត្រកូលនិងនាមខ្លួន", "ឈ្មោះពេញ", "ឈ្មោះ", "Full name", "Name"),
+    "sex": ("ភេទ", "Gender", "Sex"),
     "dob": ("ថ្ងៃខែឆ្នាំកំណើត", "ថ្ងៃខែឆ្នាំកំនើត", "កាលបរិច្ឆេទកំណើត", "Date of birth", "DOB"),
+    "id_number": ("លេខអត្តសញ្ញាណប័ណ្ណ", "អត្តសញ្ញាណប័ណ្ណ", "លេខអត្តសញ្ញាណបណ្ណ", "អត្តសញ្ញាណបណ្ណ", "ID number", "National ID", "ID No"),
+    "phone": ("លេខទូរស័ព្ទ", "លេខទូរសព្ទ", "ទូរស័ព្ទ", "ទូរសព្ទ", "Phone number", "Phone", "Tel"),
     "address": ("អាសយដ្ឋានបច្ចុប្បន្ន", "អាសយដ្ឋាន", "ទីលំនៅ", "Residential address", "Address"),
 }
+
+KHMER_DIGITS = str.maketrans("០១២៣៤៥៦៧៨៩", "0123456789")
+DMY_DATE = re.compile(r"^(\d{1,2})\s*[/\-.]\s*(\d{1,2})\s*[/\-.]\s*(\d{4})$")
+YMD_DATE = re.compile(r"^(\d{4})\s*[/\-.]\s*(\d{1,2})\s*[/\-.]\s*(\d{1,2})$")
+
+
+def normalize_dob(value):
+    ascii_value = value.translate(KHMER_DIGITS).strip()
+    match = DMY_DATE.match(ascii_value)
+    if match:
+        day, month, year = map(int, match.groups())
+    else:
+        match = YMD_DATE.match(ascii_value)
+        if not match:
+            return value
+        year, month, day = map(int, match.groups())
+    try:
+        return date(year, month, day).isoformat()
+    except ValueError:
+        return value
 
 
 def label_pattern(label):
@@ -35,11 +59,13 @@ def read_form_page(words, number, width, height):
         separator = SEPARATOR.match(tail)
         if not separator:
             continue
-        value = tail[separator.end():].strip()
+        recognized = tail[separator.end():].strip()
+        key = label.lastgroup
+        value = normalize_dob(recognized) if key == "dob" else recognized
         bounds = box(line)
         scores = [word["confidence"] for word in line if word.get("confidence") is not None]
-        matches.append((label.lastgroup, {
-            "value": value, "recognized_value": value, "confirmed": False,
+        matches.append((key, {
+            "value": value, "recognized_value": recognized, "confirmed": False,
             "confidence": round(sum(scores) / len(scores), 1) if scores else None,
             "page": number,
             "bbox": [round(max(0, min(1, v / scale)), 6) for v, scale in
