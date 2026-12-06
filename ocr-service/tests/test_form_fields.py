@@ -1,6 +1,6 @@
 import unittest
 
-from form_fields import form_analysis, normalize_dob, read_form_page
+from form_fields import form_analysis, normalize_digits, normalize_dob, read_form_page
 
 
 def word(text, y, score=78):
@@ -41,3 +41,18 @@ class FormFieldsTest(unittest.TestCase):
     def test_ambiguous_repeated_fields_require_manual_entry(self):
         _, matches = read_form_page([word("Name: Dara", 5), word("Name: Other", 35)], 1, 100, 100)
         self.assertEqual("", form_analysis(matches, 1)["fields"]["full_name_kh"]["value"])
+
+    def test_khmer_digits_normalize_for_id_number_and_phone_only(self):
+        words = [
+            word("លេខអត្តសញ្ញាណប័ណ្ណ៖ ០១០២០៣០៤៥", 10),
+            word("លេខទូរស័ព្ទ៖ ០១២ ៣៤៥ ៦៧៨", 25),
+            word("អាសយដ្ឋាន៖ ផ្ទះលេខ ១២ ភ្នំពេញ", 40),
+        ]
+        _, matches = read_form_page(words, 1, 100, 100)
+        fields = form_analysis(matches, 1)["fields"]
+        self.assertEqual("010203045", fields["id_number"]["value"])
+        self.assertEqual("០១០២០៣០៤៥", fields["id_number"]["recognized_value"])
+        self.assertEqual("012 345 678", fields["phone"]["value"])
+        self.assertEqual("០១២ ៣៤៥ ៦៧៨", fields["phone"]["recognized_value"])
+        self.assertEqual("ផ្ទះលេខ ១២ ភ្នំពេញ", fields["address"]["value"])
+        self.assertEqual("0123456789", normalize_digits(" ០១២៣៤៥៦៧៨៩ "))

@@ -75,7 +75,7 @@ Tables can be copied to a spreadsheet or downloaded as UTF-8 CSV. Source merged 
 
 ### Administrative form review
 
-Choose **Administrative form** to read a single request form. The OCR service looks for Khmer or English labels for **full name**, **gender**, **date of birth**, **national ID**, **phone**, and **address** and returns each value with its page, position, and OCR score. Numeric dates of birth (including Khmer digits such as `១៤/០៨/២០០៣`) are normalized to `YYYY-MM-DD` while keeping the original text in `recognized_value`. If a label is missing or appears more than once, the field is left blank rather than guessed. The review screen shows the original page beside the fields, highlights where each value was found, and lets you correct and confirm every field, including blank ones. When all six fields are confirmed and saved, **Download verified JSON** exports a snapshot with the verification time. Corrections are tied to the current result: if the document is analyzed again or changed elsewhere, saving returns a conflict and asks you to load the latest result. While a document is being analyzed again, the last successful result remains visible.
+Choose **Administrative form** to read a single request form. The OCR service looks for Khmer or English labels for **full name**, **gender**, **date of birth**, **national ID**, **phone**, and **address** and returns each value with its page, position, and OCR score. Numeric dates of birth (including Khmer digits such as `១៤/០៨/២០០៣`) are normalized to `YYYY-MM-DD`, and Khmer digits in national ID and phone fields are normalized to ASCII digits, while keeping the original text in `recognized_value`. If a label is missing or appears more than once, the field is left blank rather than guessed. The review screen shows the original page beside the fields, highlights where each value was found, and lets you correct and confirm every field, including blank ones. When all six fields are confirmed and saved, **Download verified JSON** exports a snapshot with the verification time. Corrections are tied to the current result: if the document is analyzed again or changed elsewhere, saving returns a conflict and asks you to load the latest result. While a document is being analyzed again, the last successful result remains visible.
 
 To compare form preprocessing options (raw, deskew, denoise/threshold, combined), install `ocr-service/requirements-benchmark.txt` and run `python benchmark_forms.py --manifest path/to/manifest.json` from `ocr-service`, or `--demo` to generate a synthetic Khmer sample (uses `--font`, default `C:/Windows/Fonts/KhmerOS.ttf`). The manifest lists images with their expected `text` and `fields`; the script prints aggregate accuracy metrics as JSON.
 
@@ -100,7 +100,7 @@ sudo systemctl enable --now docker caddy
 2. Clone the repository and start the services in the background:
 
 ```bash
-git clone https://github.com/Therealphearun/Khmer-OCR-Document-Management-.git khmerdocs
+git clone https://github.com/phearunpo/Khmer-OCR-Document-Management-.git khmerdocs
 cd khmerdocs
 docker compose up -d --build
 ```

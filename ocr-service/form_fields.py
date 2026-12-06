@@ -19,8 +19,12 @@ DMY_DATE = re.compile(r"^(\d{1,2})\s*[/\-.]\s*(\d{1,2})\s*[/\-.]\s*(\d{4})$")
 YMD_DATE = re.compile(r"^(\d{4})\s*[/\-.]\s*(\d{1,2})\s*[/\-.]\s*(\d{1,2})$")
 
 
+def normalize_digits(value):
+    return value.translate(KHMER_DIGITS).strip()
+
+
 def normalize_dob(value):
-    ascii_value = value.translate(KHMER_DIGITS).strip()
+    ascii_value = normalize_digits(value)
     match = DMY_DATE.match(ascii_value)
     if match:
         day, month, year = map(int, match.groups())
@@ -33,6 +37,14 @@ def normalize_dob(value):
         return date(year, month, day).isoformat()
     except ValueError:
         return value
+
+
+def normalize_field_value(key, value):
+    if key == "dob":
+        return normalize_dob(value)
+    if key in ("id_number", "phone"):
+        return normalize_digits(value)
+    return value
 
 
 def label_pattern(label):
@@ -61,7 +73,7 @@ def read_form_page(words, number, width, height):
             continue
         recognized = tail[separator.end():].strip()
         key = label.lastgroup
-        value = normalize_dob(recognized) if key == "dob" else recognized
+        value = normalize_field_value(key, recognized)
         bounds = box(line)
         scores = [word["confidence"] for word in line if word.get("confidence") is not None]
         matches.append((key, {
