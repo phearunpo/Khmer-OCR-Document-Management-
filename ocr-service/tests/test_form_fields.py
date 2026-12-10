@@ -68,3 +68,15 @@ class FormFieldsTest(unittest.TestCase):
         self.assertEqual("ឈ្មោះ៖ សុខ ដារា\nPhone: 012 345 678", text)
         self.assertEqual("សុខ ដារា", fields["full_name_kh"]["value"])
         self.assertEqual("012 345 678", fields["phone"]["value"])
+
+    def test_matches_additional_khmer_label_variants(self):
+        words = [
+            word("អត្តលេខ៖ ០៩៨៧៦៥៤៣២", 10),
+            word("លេខទូរស័ព្ទទំនាក់ទំនង៖ ០៩៩ ១១២ ២៣៣", 25),
+            word("ទីលំនៅបច្ចុប្បន្ន៖ សៀមរាប", 40),
+        ]
+        _, matches = read_form_page(words, 1, 100, 100)
+        fields = form_analysis(matches, 1)["fields"]
+        self.assertEqual("098765432", fields["id_number"]["value"])
+        self.assertEqual("099 112 233", fields["phone"]["value"])
+        self.assertEqual("សៀមរាប", fields["address"]["value"])
