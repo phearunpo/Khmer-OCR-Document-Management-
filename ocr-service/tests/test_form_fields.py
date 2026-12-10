@@ -56,6 +56,7 @@ class FormFieldsTest(unittest.TestCase):
         self.assertEqual("០១២ ៣៤៥ ៦៧៨", fields["phone"]["recognized_value"])
         self.assertEqual("ផ្ទះលេខ ១២ ភ្នំពេញ", fields["address"]["value"])
         self.assertEqual("0123456789", normalize_digits(" ០១២៣៤៥៦៧៨៩ "))
+        self.assertEqual("0123456789", normalize_digits("０１２３４５６７８９"))
 
     def test_collapses_extra_whitespace_and_strips_bom_or_zwsp(self):
         words = [

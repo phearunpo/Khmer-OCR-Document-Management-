@@ -14,7 +14,7 @@ LABELS = {
     "address": ("អាសយដ្ឋានបច្ចុប្បន្ន", "អាសយដ្ឋាន", "ទីលំនៅ", "Residential address", "Address"),
 }
 
-KHMER_DIGITS = str.maketrans("០១២៣៤៥៦៧៨៩", "0123456789")
+KHMER_DIGITS = str.maketrans("០១២៣៤៥៦៧៨៩０１２３４５６７８９", "01234567890123456789")
 INVISIBLE_CHARS = str.maketrans("", "", "\u200b\ufeff")
 WHITESPACE = re.compile(r"\s+")
 DMY_DATE = re.compile(r"^(\d{1,2})\s*[/\-.]\s*(\d{1,2})\s*[/\-.]\s*(\d{4})$")
