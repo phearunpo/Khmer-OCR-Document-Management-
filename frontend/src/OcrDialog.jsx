@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
-import { ocrStatusLabels } from './ocrStatus.js'
+import { getOcrStatusLabel } from './ocrStatus.js'
 import DocumentAnalysis from './DocumentAnalysis.jsx'
 import DocumentReader from './DocumentReader.jsx'
 
@@ -195,7 +195,7 @@ export default function OcrDialog({ document: selectedDocument, token, requestAp
             </button>
           </div>
           <div className={`ocr-progress ocr-progress-${result?.status ?? 'loading'}`} role="status" aria-live="polite">
-            <strong>{isLoading ? 'Loading recognition status…' : ocrStatusLabels[result?.status] ?? 'Status unavailable'}</strong>
+            <strong>{isLoading ? 'Loading recognition status…' : getOcrStatusLabel(result?.status)}</strong>
             {result?.status === 'not_started' && <span>Choose a reading mode and language, then start extraction.</span>}
             {result?.status === 'queued' && <span>Your document is waiting to be processed. You can close this window and return later.</span>}
             {result?.status === 'processing' && <>

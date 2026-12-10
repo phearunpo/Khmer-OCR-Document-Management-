@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { validateDocumentFiles, validateDocumentRename } from './documentFiles.js'
+import { formatDocumentSize, validateDocumentFiles, validateDocumentRename } from './documentFiles.js'
 import OcrDialog from './OcrDialog.jsx'
-import { ocrStatusLabels } from './ocrStatus.js'
+import { getOcrStatusLabel } from './ocrStatus.js'
 import './App.css'
 
 const filters = ['All documents', 'PDFs', 'Images', 'Favorites', 'Archived']
@@ -110,18 +110,6 @@ async function downloadApi(path, token) {
   }
 
   return response.blob()
-}
-
-function formatFileSize(size) {
-  if (size === 0) {
-    return '0 B'
-  }
-
-  if (size < 1024 * 1024) {
-    return `${Math.max(1, Math.round(size / 1024))} KB`
-  }
-
-  return `${(size / (1024 * 1024)).toFixed(1)} MB`
 }
 
 function App() {
@@ -1587,8 +1575,8 @@ function App() {
                             day: 'numeric',
                           })}
                         </td>
-                        <td>{formatFileSize(document.size)}</td>
-                        <td><span className={`status-pill ocr-status-${document.ocr_status ?? 'not_started'}`}>{ocrStatusLabels[document.ocr_status] ?? 'Ready for OCR'}</span></td>
+                        <td>{formatDocumentSize(document.size)}</td>
+                        <td><span className={`status-pill ocr-status-${document.ocr_status ?? 'not_started'}`}>{getOcrStatusLabel(document.ocr_status ?? 'not_started')}</span></td>
                         <td>
                           <button
                             className="ocr-document-button"
@@ -1829,7 +1817,7 @@ function App() {
               <dt>Type</dt>
               <dd>{documentDetails.mime_type}</dd>
               <dt>Size</dt>
-              <dd>{formatFileSize(documentDetails.size)}</dd>
+              <dd>{formatDocumentSize(documentDetails.size)}</dd>
               <dt>Added</dt>
               <dd>
                 {new Date(documentDetails.created_at).toLocaleString(undefined, {
