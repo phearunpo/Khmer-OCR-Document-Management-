@@ -82,3 +82,9 @@ class FormFieldsTest(unittest.TestCase):
         self.assertEqual("098765432", fields["id_number"]["value"])
         self.assertEqual("099 112 233", fields["phone"]["value"])
         self.assertEqual("សៀមរាប", fields["address"]["value"])
+
+    def test_non_positive_page_dimensions_yield_none_bbox(self):
+        _, matches = read_form_page([word("Name: Dara", 10)], 1, 0, 100)
+        fields = form_analysis(matches, 1)["fields"]
+        self.assertEqual("Dara", fields["full_name_kh"]["value"])
+        self.assertIsNone(fields["full_name_kh"]["bbox"])

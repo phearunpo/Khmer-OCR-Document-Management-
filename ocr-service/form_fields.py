@@ -83,12 +83,16 @@ def read_form_page(words, number, width, height):
         value = normalize_field_value(key, recognized)
         bounds = box(line)
         scores = [word["confidence"] for word in line if word.get("confidence") is not None]
+        scaled_bbox = (
+            [round(max(0, min(1, v / scale)), 6) for v, scale in zip(bounds, (width, height, width, height))]
+            if width and height and width > 0 and height > 0
+            else None
+        )
         matches.append((key, {
             "value": value, "recognized_value": recognized, "confirmed": False,
             "confidence": round(sum(scores) / len(scores), 1) if scores else None,
             "page": number,
-            "bbox": [round(max(0, min(1, v / scale)), 6) for v, scale in
-                     zip(bounds, (width, height, width, height))],
+            "bbox": scaled_bbox,
         }))
     return "\n".join(lines), matches
 
