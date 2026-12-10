@@ -35,6 +35,8 @@ class FormFieldsTest(unittest.TestCase):
         self.assertEqual("2003-08-14", normalize_dob("១៤/០៨/២០០៣"))
         self.assertEqual("1995-03-05", normalize_dob("5-3-1995"))
         self.assertEqual("1999-12-31", normalize_dob("1999.12.31"))
+        self.assertEqual("2001-07-09", normalize_dob("09–07–2001"))
+        self.assertEqual("2001-07-09", normalize_dob("2001—07—09"))
         self.assertEqual("31/02/2000", normalize_dob("31/02/2000"))
         self.assertEqual("១៤ សីហា ២០០៣", normalize_dob("១៤ សីហា ២០០៣"))
 

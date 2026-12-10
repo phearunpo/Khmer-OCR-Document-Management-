@@ -17,8 +17,8 @@ LABELS = {
 KHMER_DIGITS = str.maketrans("០១២៣៤៥៦៧៨៩０１２３４５６７８９", "01234567890123456789")
 INVISIBLE_CHARS = str.maketrans("", "", "\u200b\ufeff")
 WHITESPACE = re.compile(r"\s+")
-DMY_DATE = re.compile(r"^(\d{1,2})\s*[/\-.]\s*(\d{1,2})\s*[/\-.]\s*(\d{4})$")
-YMD_DATE = re.compile(r"^(\d{4})\s*[/\-.]\s*(\d{1,2})\s*[/\-.]\s*(\d{1,2})$")
+DMY_DATE = re.compile(r"^(\d{1,2})\s*[/\-.–—]\s*(\d{1,2})\s*[/\-.–—]\s*(\d{4})$")
+YMD_DATE = re.compile(r"^(\d{4})\s*[/\-.–—]\s*(\d{1,2})\s*[/\-.–—]\s*(\d{1,2})$")
 
 
 def clean_line_text(words):
