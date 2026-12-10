@@ -67,4 +67,7 @@ test('long reading chunks preserve Khmer graphemes and all source characters', (
   assert.equal(chunks.join(''), text)
   assert.ok(chunks.every((chunk) => chunk.length <= 20))
   assert.deepEqual(readingChunks(''), [])
+  assert.deepEqual(readingChunks(null), [])
+  assert.deepEqual(readingChunks('   \n\n  '), [])
+  assert.deepEqual(readingChunks('Hello world', 0), ['Hello world'])
 })

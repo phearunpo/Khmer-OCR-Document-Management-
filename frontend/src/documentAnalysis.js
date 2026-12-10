@@ -15,6 +15,8 @@ export function tableToTsv(table) {
 }
 
 export function readingChunks(text, maxLength = 450) {
+  if (typeof text !== 'string' || !text.trim()) return []
+  const limit = Number.isFinite(maxLength) && maxLength > 0 ? Math.floor(maxLength) : 450
   const chunks = []
   for (const paragraph of text.split(/\n\s*\n/).map((value) => value.trim()).filter(Boolean)) {
     let chunk = ''
@@ -23,7 +25,7 @@ export function readingChunks(text, maxLength = 450) {
       : paragraph
     for (const value of segments) {
       const segment = typeof value === 'string' ? value : value.segment
-      if (chunk.length + segment.length > maxLength && chunk) {
+      if (chunk.length + segment.length > limit && chunk) {
         chunks.push(chunk)
         chunk = ''
       }
