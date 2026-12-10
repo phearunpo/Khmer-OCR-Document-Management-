@@ -238,7 +238,15 @@ test('save button labels, notices, metadata text, bbox style, and conflict detec
     width: '50%',
     height: '25%',
   })
+  assert.deepEqual(bboxOverlayStyle([-0.2, 0.5, 1.5, 0.2]), {
+    left: '0%',
+    top: '50%',
+    width: '100%',
+    height: '0%',
+  })
   assert.equal(bboxOverlayStyle(null), null)
+  assert.equal(bboxOverlayStyle([0.1, 0.2]), null)
+  assert.equal(bboxOverlayStyle([0.1, Number.NaN, 0.5, 0.5]), null)
 
   assert.equal(isConflictError('This form has changed. Refresh before saving your corrections.'), true)
   assert.equal(isConflictError('Network error'), false)

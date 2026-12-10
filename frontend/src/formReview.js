@@ -72,12 +72,19 @@ export function fieldMetaText(field) {
 }
 
 export function bboxOverlayStyle(bbox) {
-  if (!bbox) return null
+  if (!Array.isArray(bbox) || bbox.length < 4 || bbox.slice(0, 4).some((v) => !Number.isFinite(v))) {
+    return null
+  }
+  const clamp = (value) => Math.max(0, Math.min(1, value))
+  const left = clamp(bbox[0])
+  const top = clamp(bbox[1])
+  const right = Math.max(left, clamp(bbox[2]))
+  const bottom = Math.max(top, clamp(bbox[3]))
   return {
-    left: `${100 * bbox[0]}%`,
-    top: `${100 * bbox[1]}%`,
-    width: `${100 * (bbox[2] - bbox[0])}%`,
-    height: `${100 * (bbox[3] - bbox[1])}%`,
+    left: `${100 * left}%`,
+    top: `${100 * top}%`,
+    width: `${100 * (right - left)}%`,
+    height: `${100 * (bottom - top)}%`,
   }
 }
 
