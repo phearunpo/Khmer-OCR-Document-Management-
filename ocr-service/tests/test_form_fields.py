@@ -56,3 +56,14 @@ class FormFieldsTest(unittest.TestCase):
         self.assertEqual("០១២ ៣៤៥ ៦៧៨", fields["phone"]["recognized_value"])
         self.assertEqual("ផ្ទះលេខ ១២ ភ្នំពេញ", fields["address"]["value"])
         self.assertEqual("0123456789", normalize_digits(" ០១២៣៤៥៦៧៨៩ "))
+
+    def test_collapses_extra_whitespace_and_strips_bom_or_zwsp(self):
+        words = [
+            word("\ufeffឈ្មោះ៖\t សុខ\u200b   ដារា ", 10),
+            word("Phone:  012   345\t678 ", 25),
+        ]
+        text, matches = read_form_page(words, 1, 100, 100)
+        fields = form_analysis(matches, 1)["fields"]
+        self.assertEqual("ឈ្មោះ៖ សុខ ដារា\nPhone: 012 345 678", text)
+        self.assertEqual("សុខ ដារា", fields["full_name_kh"]["value"])
+        self.assertEqual("012 345 678", fields["phone"]["value"])

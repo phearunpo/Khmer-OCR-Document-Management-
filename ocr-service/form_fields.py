@@ -15,8 +15,15 @@ LABELS = {
 }
 
 KHMER_DIGITS = str.maketrans("០១២៣៤៥៦៧៨៩", "0123456789")
+INVISIBLE_CHARS = str.maketrans("", "", "\u200b\ufeff")
+WHITESPACE = re.compile(r"\s+")
 DMY_DATE = re.compile(r"^(\d{1,2})\s*[/\-.]\s*(\d{1,2})\s*[/\-.]\s*(\d{4})$")
 YMD_DATE = re.compile(r"^(\d{4})\s*[/\-.]\s*(\d{1,2})\s*[/\-.]\s*(\d{1,2})$")
+
+
+def clean_line_text(words):
+    raw = " ".join(w["text"] for w in words).translate(INVISIBLE_CHARS)
+    return WHITESPACE.sub(" ", unicodedata.normalize("NFC", raw)).strip()
 
 
 def normalize_digits(value):
@@ -62,7 +69,7 @@ def read_form_page(words, number, width, height):
     lines = []
     matches = []
     for line in visual_lines(words):
-        text = unicodedata.normalize("NFC", " ".join(w["text"] for w in line).replace("\u200b", "")).strip()
+        text = clean_line_text(line)
         lines.append(text)
         label = ANCHORS.match(text)
         if not label:
