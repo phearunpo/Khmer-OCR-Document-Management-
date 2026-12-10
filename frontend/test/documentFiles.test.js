@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
   MAX_DOCUMENT_SIZE,
+  formatDocumentSize,
   getAllowedDocumentExtensions,
   validateDocumentFiles,
   validateDocumentRename,
@@ -141,5 +142,13 @@ test('counts Unicode characters consistently when validating rename length', () 
     validateDocumentRename(`${'📄'.repeat(252)}.pdf`, 'application/pdf'),
     'Document name cannot exceed 255 characters.',
   )
+})
+
+test('formats document byte sizes into readable units', () => {
+  assert.equal(formatDocumentSize(-1), '0 B')
+  assert.equal(formatDocumentSize(0), '0 B')
+  assert.equal(formatDocumentSize(512), '512 B')
+  assert.equal(formatDocumentSize(1536), '1.5 KB')
+  assert.equal(formatDocumentSize(2.5 * 1024 * 1024), '2.5 MB')
 })
 
