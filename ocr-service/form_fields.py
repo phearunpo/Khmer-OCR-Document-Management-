@@ -19,6 +19,18 @@ INVISIBLE_CHARS = str.maketrans("", "", "\u200b\ufeff")
 WHITESPACE = re.compile(r"\s+")
 DMY_DATE = re.compile(r"^(\d{1,2})\s*[/\-.–—]\s*(\d{1,2})\s*[/\-.–—]\s*(\d{4})$")
 YMD_DATE = re.compile(r"^(\d{4})\s*[/\-.–—]\s*(\d{1,2})\s*[/\-.–—]\s*(\d{1,2})$")
+KHMER_MONTHS = {
+    "មករា": 1, "កុម្ភៈ": 2, "កុម្ភះ": 2, "មីនា": 3, "មេសា": 4,
+    "ឧសភា": 5, "មិថុនា": 6, "កក្កដា": 7, "សីហា": 8,
+    "កញ្ញា": 9, "តុលា": 10, "វិច្ឆិកា": 11, "ធ្នូ": 12,
+}
+KHMER_TEXT_DATE = re.compile(
+    r"^(?:ថ្ងៃ(?:ទី)?\s*)?(\d{1,2})\s*(?:ខែ\s*)?(" + "|".join(KHMER_MONTHS) + r")\s*(?:ឆ្នាំ\s*)?(\d{4})$"
+)
+SEX_VALUES = {
+    "ប្រុស": "ប្រុស", "ប": "ប្រុស", "m": "ប្រុស", "male": "ប្រុស",
+    "ស្រី": "ស្រី", "ស": "ស្រី", "f": "ស្រី", "female": "ស្រី",
+}
 
 
 def clean_line_text(words):
@@ -30,6 +42,11 @@ def normalize_digits(value):
     return value.translate(KHMER_DIGITS).strip()
 
 
+def normalize_sex(value):
+    cleaned = value.strip()
+    return SEX_VALUES.get(cleaned.lower(), cleaned)
+
+
 def normalize_dob(value):
     ascii_value = normalize_digits(value)
     match = DMY_DATE.match(ascii_value)
@@ -37,9 +54,15 @@ def normalize_dob(value):
         day, month, year = map(int, match.groups())
     else:
         match = YMD_DATE.match(ascii_value)
-        if not match:
-            return value
-        year, month, day = map(int, match.groups())
+        if match:
+            year, month, day = map(int, match.groups())
+        else:
+            match = KHMER_TEXT_DATE.match(ascii_value)
+            if not match:
+                return value
+            day = int(match.group(1))
+            month = KHMER_MONTHS[match.group(2)]
+            year = int(match.group(3))
     try:
         return date(year, month, day).isoformat()
     except ValueError:
@@ -49,6 +72,8 @@ def normalize_dob(value):
 def normalize_field_value(key, value):
     if key == "dob":
         return normalize_dob(value)
+    if key == "sex":
+        return normalize_sex(value)
     if key in ("id_number", "phone"):
         return normalize_digits(value)
     return value

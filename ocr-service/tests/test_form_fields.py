@@ -1,6 +1,6 @@
 import unittest
 
-from form_fields import form_analysis, normalize_digits, normalize_dob, read_form_page
+from form_fields import form_analysis, normalize_digits, normalize_dob, normalize_sex, read_form_page
 
 
 def word(text, y, score=78):
@@ -38,7 +38,9 @@ class FormFieldsTest(unittest.TestCase):
         self.assertEqual("2001-07-09", normalize_dob("09–07–2001"))
         self.assertEqual("2001-07-09", normalize_dob("2001—07—09"))
         self.assertEqual("31/02/2000", normalize_dob("31/02/2000"))
-        self.assertEqual("១៤ សីហា ២០០៣", normalize_dob("១៤ សីហា ២០០៣"))
+        self.assertEqual("2003-08-14", normalize_dob("១៤ សីហា ២០០៣"))
+        self.assertEqual("1998-01-05", normalize_dob("ថ្ងៃទី ០៥ ខែ មករា ឆ្នាំ ១៩៩៨"))
+        self.assertEqual("មិនស្គាល់", normalize_dob("មិនស្គាល់"))
 
     def test_ambiguous_repeated_fields_require_manual_entry(self):
         _, matches = read_form_page([word("Name: Dara", 5), word("Name: Other", 35)], 1, 100, 100)
@@ -88,3 +90,16 @@ class FormFieldsTest(unittest.TestCase):
         fields = form_analysis(matches, 1)["fields"]
         self.assertEqual("Dara", fields["full_name_kh"]["value"])
         self.assertIsNone(fields["full_name_kh"]["bbox"])
+
+    def test_normalize_sex_maps_khmer_and_english_variants(self):
+        self.assertEqual("ប្រុស", normalize_sex("Male"))
+        self.assertEqual("ប្រុស", normalize_sex(" m "))
+        self.assertEqual("ប្រុស", normalize_sex("ប"))
+        self.assertEqual("ស្រី", normalize_sex("Female"))
+        self.assertEqual("ស្រី", normalize_sex("F"))
+        self.assertEqual("ស្រី", normalize_sex("ស"))
+        self.assertEqual("Other", normalize_sex("Other"))
+        _, matches = read_form_page([word("Gender: Female", 10)], 1, 100, 100)
+        fields = form_analysis(matches, 1)["fields"]
+        self.assertEqual("ស្រី", fields["sex"]["value"])
+        self.assertEqual("Female", fields["sex"]["recognized_value"])
