@@ -64,14 +64,14 @@ test('reports unsupported files while retaining valid selections', () => {
 })
 
 test('requires a filename extension even when the name matches a supported type', () => {
-  const files = ['pdf', 'PNG', 'jpg', 'jpeg', 'scan.', 'scan.pdf'].map((name) => ({
+  const files = ['pdf', 'PNG', 'jpg', 'jpeg', 'scan.', '.pdf', 'scan.pdf'].map((name) => ({
     name,
     size: 100,
   }))
   const result = validateDocumentFiles(files)
 
-  assert.deepEqual(result.acceptedFiles, [files[5]])
-  assert.deepEqual(result.errors, files.slice(0, 5).map((file) => (
+  assert.deepEqual(result.acceptedFiles, [files[6]])
+  assert.deepEqual(result.errors, files.slice(0, 6).map((file) => (
     `${file.name}: choose a PDF, PNG, or JPEG file.`
   )))
 })
@@ -108,6 +108,10 @@ test('rejects document rename with mismatched or missing extensions', () => {
   )
   assert.equal(
     validateDocumentRename('doc.exe', 'application/pdf'),
+    'The name extension must match the document file type.',
+  )
+  assert.equal(
+    validateDocumentRename('.pdf', 'application/pdf'),
     'The name extension must match the document file type.',
   )
 })

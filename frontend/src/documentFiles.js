@@ -21,7 +21,7 @@ export function validateDocumentFiles(files) {
 
   for (const file of files) {
     const dotIndex = file.name.lastIndexOf('.')
-    const extension = dotIndex === -1 ? '' : file.name.slice(dotIndex + 1).toLowerCase()
+    const extension = dotIndex > 0 ? file.name.slice(dotIndex + 1).toLowerCase() : ''
 
     if (!supportedExtensions.has(extension)) {
       errors.push(`${file.name}: choose a PDF, PNG, or JPEG file.`)
@@ -54,7 +54,7 @@ export function validateDocumentRename(name, mimeType) {
 
   const allowedExtensions = getAllowedDocumentExtensions(mimeType)
   const dotIndex = trimmed.lastIndexOf('.')
-  const extension = dotIndex !== -1 ? trimmed.slice(dotIndex + 1).toLowerCase() : ''
+  const extension = dotIndex > 0 ? trimmed.slice(dotIndex + 1).toLowerCase() : ''
 
   if (!allowedExtensions.includes(extension)) {
     return 'The name extension must match the document file type.'
