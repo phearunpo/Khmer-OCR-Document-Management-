@@ -70,4 +70,59 @@ class FormReviewTest extends TestCase
         $this->putJson($url, ['revision' => (string) Str::uuid(), 'fields' => ['bogus' => []]])
             ->assertUnprocessable()->assertJsonValidationErrors('fields');
     }
+
+    public function test_owner_can_export_all_verified_forms_as_utf8_csv_with_formula_protection(): void
+    {
+        $this->getJson('/api/documents/forms/export')->assertUnauthorized();
+
+        $user = User::factory()->create();
+        $otherUser = User::factory()->create();
+
+        $verifiedDoc = Document::factory()->for($user)->create([
+            'original_name' => 'request-1.pdf',
+            'verified_form' => [
+                'doc_type' => 'admin_request_form',
+                'verified_at' => '2026-12-13T00:00:00+00:00',
+                'fields' => [
+                    'full_name_kh' => ['value' => 'សុខ ដារា', 'confirmed' => true],
+                    'sex' => ['value' => 'ប្រុស', 'confirmed' => true],
+                    'dob' => ['value' => '2003-08-14', 'confirmed' => true],
+                    'id_number' => ['value' => '012345678', 'confirmed' => true],
+                    'phone' => ['value' => '+855 12 345 678', 'confirmed' => true],
+                    'address' => ['value' => '=HYPERLINK("bad")', 'confirmed' => true],
+                ],
+            ],
+        ]);
+        Document::factory()->for($user)->create([
+            'original_name' => 'unverified.pdf',
+            'verified_form' => null,
+        ]);
+        Document::factory()->for($otherUser)->create([
+            'original_name' => 'other-user.pdf',
+            'verified_form' => [
+                'doc_type' => 'admin_request_form',
+                'verified_at' => '2026-12-13T00:00:00+00:00',
+                'fields' => [
+                    'full_name_kh' => ['value' => 'Other Person', 'confirmed' => true],
+                ],
+            ],
+        ]);
+
+        Sanctum::actingAs($user);
+
+        $response = $this->get('/api/documents/forms/export');
+        $response->assertOk();
+        $csv = $response->streamedContent();
+
+        $this->assertStringStartsWith("\xEF\xBB\xBF", $csv);
+        $lines = array_values(array_filter(preg_split('/\r\n|\r|\n/', substr($csv, 3))));
+        $this->assertCount(2, $lines);
+        $this->assertSame('document_id,document_name,verified_at,full_name_kh,sex,dob,id_number,phone,address', $lines[0]);
+        $row = str_getcsv($lines[1], ',', '"', '');
+        $this->assertSame((string) $verifiedDoc->id, $row[0]);
+        $this->assertSame('request-1.pdf', $row[1]);
+        $this->assertSame('សុខ ដារា', $row[3]);
+        $this->assertSame("'+855 12 345 678", $row[7]);
+        $this->assertSame("'=HYPERLINK(\"bad\")", $row[8]);
+    }
 }

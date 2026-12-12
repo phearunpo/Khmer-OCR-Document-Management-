@@ -7,6 +7,7 @@ use App\Http\Resources\DocumentOcrResource;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class FormReviewController extends Controller
 {
@@ -66,5 +67,51 @@ class FormReviewController extends Controller
             'Content-Disposition' => 'attachment; filename="verified-form-'.$record->id.'.json"',
             'Cache-Control' => 'private, no-store',
         ], JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+    }
+
+    public function exportCsv(Request $request): StreamedResponse
+    {
+        $documents = $request->user()->documents()
+            ->whereNotNull('verified_form')
+            ->orderByDesc('updated_at')
+            ->orderByDesc('id');
+
+        return response()->streamDownload(function () use ($documents): void {
+            $output = fopen('php://output', 'wb');
+            fwrite($output, "\xEF\xBB\xBF");
+            fputcsv($output, array_merge(
+                ['document_id', 'document_name', 'verified_at'],
+                self::FIELD_KEYS,
+            ), ',', '"', '');
+
+            foreach ($documents->cursor() as $document) {
+                $verified = $document->verified_form ?? [];
+                $fields = $verified['fields'] ?? [];
+                $row = [
+                    $document->id,
+                    $this->protectCsvValue($document->original_name),
+                    $this->protectCsvValue((string) ($verified['verified_at'] ?? '')),
+                ];
+
+                foreach (self::FIELD_KEYS as $key) {
+                    $row[] = $this->protectCsvValue((string) ($fields[$key]['value'] ?? ''));
+                }
+
+                fputcsv($output, $row, ',', '"', '');
+            }
+
+            fclose($output);
+        }, 'verified-forms.csv', [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+            'Cache-Control' => 'private, no-store',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+    }
+
+    private function protectCsvValue(string $value): string
+    {
+        return preg_match('/^[\t\r\n ]*[=+\-@]/', $value) === 1
+            ? "'".$value
+            : $value;
     }
 }

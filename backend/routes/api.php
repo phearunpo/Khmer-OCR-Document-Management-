@@ -45,6 +45,9 @@ Route::delete('/documents/bulk', [DocumentController::class, 'destroyMany'])
 Route::get('/documents/export', [DocumentController::class, 'export'])
     ->middleware('auth:sanctum')
     ->name('documents.export');
+Route::get('/documents/forms/export', [FormReviewController::class, 'exportCsv'])
+    ->middleware('auth:sanctum')
+    ->name('documents.forms.export');
 Route::get('/documents/{document}/notes', [DocumentController::class, 'showNotes'])
     ->middleware('auth:sanctum')
     ->name('documents.notes.show');
