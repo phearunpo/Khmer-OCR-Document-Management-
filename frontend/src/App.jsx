@@ -155,6 +155,7 @@ function App() {
   const [isLoading, setIsLoading] = useState(Boolean(token))
   const [isUploading, setIsUploading] = useState(false)
   const [isExporting, setIsExporting] = useState(false)
+  const [isExportingForms, setIsExportingForms] = useState(false)
   const [isRevokingSessions, setIsRevokingSessions] = useState(false)
   const [previewDocument, setPreviewDocument] = useState(null)
   const [ocrDocument, setOcrDocument] = useState(null)
@@ -981,6 +982,33 @@ function App() {
     }
   }
 
+  async function exportVerifiedForms() {
+    setIsExportingForms(true)
+    setDocumentError('')
+
+    try {
+      const file = await downloadApi('/documents/forms/export', token)
+      const url = URL.createObjectURL(file)
+      const link = window.document.createElement('a')
+      link.href = url
+      link.download = 'verified-forms.csv'
+      link.click()
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+    } catch (error) {
+      if (error.status === 401) {
+        sessionStorage.removeItem(tokenStorageKey)
+        setToken(null)
+        setUser(null)
+        setDocuments([])
+        setAuthError('Your session expired. Please sign in again.')
+      } else {
+        setDocumentError(`Could not export verified forms: ${error.message}`)
+      }
+    } finally {
+      setIsExportingForms(false)
+    }
+  }
+
   async function previewDocumentFile(document) {
     setPreviewingDocumentId(document.id)
     setDocumentError('')
@@ -1514,6 +1542,14 @@ function App() {
                   onClick={exportDocuments}
                 >
                   {isExporting ? 'Exporting…' : 'Export CSV'}
+                </button>
+                <button
+                  className="export-button"
+                  type="button"
+                  disabled={isLoading || isExportingForms}
+                  onClick={exportVerifiedForms}
+                >
+                  {isExportingForms ? 'Exporting…' : 'Export verified forms'}
                 </button>
               </div>
             </div>
