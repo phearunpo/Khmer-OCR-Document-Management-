@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { formatDocumentSize, validateDocumentFiles, validateDocumentRename } from './documentFiles.js'
 import OcrDialog from './OcrDialog.jsx'
-import { getOcrStatusLabel } from './ocrStatus.js'
+import { getOcrStatusLabel, ocrStatusFilterOptions } from './ocrStatus.js'
 import './App.css'
 
 const filters = ['All documents', 'PDFs', 'Images', 'Favorites', 'Archived']
@@ -133,6 +133,7 @@ function App() {
   const [documents, setDocuments] = useState([])
   const [documentSummary, setDocumentSummary] = useState(null)
   const [activeFilter, setActiveFilter] = useState(filters[0])
+  const [ocrStatusFilter, setOcrStatusFilter] = useState('all')
   const [query, setQuery] = useState('')
   const [debouncedQuery, setDebouncedQuery] = useState('')
   const [sortOrder, setSortOrder] = useState('date-desc')
@@ -353,6 +354,10 @@ function App() {
       params.set('archived', '1')
     }
 
+    if (ocrStatusFilter !== 'all') {
+      params.set('ocr_status', ocrStatusFilter)
+    }
+
     requestApi(`/documents?${params}`, token)
       .then((response) => {
         if (!isCurrent) {
@@ -410,7 +415,7 @@ function App() {
     return () => {
       isCurrent = false
     }
-  }, [activeFilter, currentPage, debouncedQuery, perPage, refreshKey, sortOrder, token])
+  }, [activeFilter, currentPage, debouncedQuery, ocrStatusFilter, perPage, refreshKey, sortOrder, token])
 
   function reloadDocuments() {
     setIsLoading(true)
@@ -453,11 +458,24 @@ function App() {
     setIsLoading(true)
   }
 
+  function handleOcrStatusFilterChange(event) {
+    const nextStatus = event.target.value
+
+    if (nextStatus === ocrStatusFilter && currentPage === 1) {
+      return
+    }
+
+    setOcrStatusFilter(nextStatus)
+    setCurrentPage(1)
+    setIsLoading(true)
+  }
+
   function clearSearchAndFilters() {
     setQuery('')
     previousDebouncedQuery.current = ''
     setDebouncedQuery('')
     setActiveFilter(filters[0])
+    setOcrStatusFilter('all')
     setCurrentPage(1)
     setIsLoading(true)
   }
@@ -929,6 +947,10 @@ function App() {
       params.set('favorites', '1')
     } else if (activeFilter === 'Archived') {
       params.set('archived', '1')
+    }
+
+    if (ocrStatusFilter !== 'all') {
+      params.set('ocr_status', ocrStatusFilter)
     }
 
     params.set('sort', sort)
@@ -1445,11 +1467,26 @@ function App() {
                   </svg>
                   <input
                     type="search"
-                    placeholder="Search documents"
+                    placeholder="Search name, OCR text, or notes"
                     value={query}
                     onChange={handleSearchChange}
-                    aria-label="Search documents"
+                    aria-label="Search documents by name, OCR text, or notes"
                   />
+                </label>
+                <label className="sort-control">
+                  <span className="visually-hidden">Filter by OCR status</span>
+                  <select
+                    className="sort-select"
+                    value={ocrStatusFilter}
+                    onChange={handleOcrStatusFilterChange}
+                    disabled={isLoading}
+                  >
+                    {ocrStatusFilterOptions.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
                 </label>
                 <label className="sort-control">
                   <span className="visually-hidden">Sort documents</span>
@@ -1687,20 +1724,23 @@ function App() {
                 <h3>
                   {pagination.total === 0 &&
                   !query.trim() &&
-                  activeFilter === filters[0]
+                  activeFilter === filters[0] &&
+                  ocrStatusFilter === 'all'
                     ? 'No documents yet'
                     : 'No matching documents'}
                 </h3>
                 <p>
                   {pagination.total === 0 &&
                   !query.trim() &&
-                  activeFilter === filters[0]
+                  activeFilter === filters[0] &&
+                  ocrStatusFilter === 'all'
                     ? 'Add a PDF or image to get started with your document library.'
-                    : 'Try a different search or document type.'}
+                    : 'Try a different search, document type, or OCR status.'}
                 </p>
                 {pagination.total === 0 &&
                   !query.trim() &&
-                  activeFilter === filters[0] && (
+                  activeFilter === filters[0] &&
+                  ocrStatusFilter === 'all' && (
                   <button
                     className="empty-upload-button"
                     type="button"
@@ -1710,7 +1750,7 @@ function App() {
                     Choose a file
                   </button>
                   )}
-                {(query.trim() || activeFilter !== filters[0]) && (
+                {(query.trim() || activeFilter !== filters[0] || ocrStatusFilter !== 'all') && (
                   <button
                     className="page-button"
                     type="button"

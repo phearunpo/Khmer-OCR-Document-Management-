@@ -6,6 +6,11 @@ export const ocrStatusLabels = {
   failed: 'OCR needs attention',
 }
 
+export const ocrStatusFilterOptions = [
+  { value: 'all', label: 'All OCR states' },
+  ...Object.entries(ocrStatusLabels).map(([value, label]) => ({ value, label })),
+]
+
 export function getOcrStatusLabel(status) {
   return Object.hasOwn(ocrStatusLabels, status) ? ocrStatusLabels[status] : 'Unknown OCR status'
 }
