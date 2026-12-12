@@ -42,17 +42,23 @@ class DocumentApiTest extends TestCase
         Document::factory()->create([
             'user_id' => $user->id,
             'mime_type' => 'application/pdf',
+            'ocr_status' => 'completed',
+            'verified_form' => ['doc_type' => 'admin_request_form', 'fields' => []],
         ]);
         Document::factory()->create([
             'user_id' => $user->id,
             'mime_type' => 'image/png',
+            'ocr_status' => 'completed',
         ]);
         Document::factory()->create([
             'user_id' => $user->id,
             'mime_type' => 'image/jpeg',
+            'ocr_status' => 'not_started',
         ]);
         Document::factory()->count(2)->create([
             'user_id' => $otherUser->id,
+            'ocr_status' => 'completed',
+            'verified_form' => ['doc_type' => 'admin_request_form', 'fields' => []],
         ]);
 
         Sanctum::actingAs($user);
@@ -64,6 +70,8 @@ class DocumentApiTest extends TestCase
                     'total' => 3,
                     'pdf' => 1,
                     'image' => 2,
+                    'ocr_completed' => 2,
+                    'verified_forms' => 1,
                 ],
             ]);
     }
@@ -79,6 +87,8 @@ class DocumentApiTest extends TestCase
                     'total' => 0,
                     'pdf' => 0,
                     'image' => 0,
+                    'ocr_completed' => 0,
+                    'verified_forms' => 0,
                 ],
             ]);
     }

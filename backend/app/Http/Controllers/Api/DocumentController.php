@@ -19,19 +19,28 @@ class DocumentController extends Controller
 {
     public function summary(Request $request): JsonResponse
     {
-        $counts = $request->user()->documents()
+        $userDocuments = $request->user()->documents();
+        $counts = (clone $userDocuments)
             ->selectRaw('mime_type, COUNT(*) AS aggregate')
             ->groupBy('mime_type')
             ->pluck('aggregate', 'mime_type');
         $pdfCount = (int) ($counts['application/pdf'] ?? 0);
         $imageCount = (int) ($counts['image/png'] ?? 0)
             + (int) ($counts['image/jpeg'] ?? 0);
+        $ocrCompletedCount = (clone $userDocuments)
+            ->where('ocr_status', 'completed')
+            ->count();
+        $verifiedFormsCount = (clone $userDocuments)
+            ->whereNotNull('verified_form')
+            ->count();
 
         return response()->json([
             'data' => [
                 'total' => $counts->sum(),
                 'pdf' => $pdfCount,
                 'image' => $imageCount,
+                'ocr_completed' => $ocrCompletedCount,
+                'verified_forms' => $verifiedFormsCount,
             ],
         ]);
     }
