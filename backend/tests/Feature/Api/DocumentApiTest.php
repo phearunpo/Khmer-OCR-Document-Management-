@@ -434,9 +434,50 @@ class DocumentApiTest extends TestCase
     {
         Sanctum::actingAs(User::factory()->create());
 
-        $this->getJson('/api/documents?page=0&type=Word&per_page=0&sort=invalid&direction=forward')
+        $this->getJson('/api/documents?page=0&type=Word&ocr_status=unknown&per_page=0&sort=invalid&direction=forward')
             ->assertUnprocessable()
-            ->assertJsonValidationErrors(['page', 'per_page', 'sort', 'direction', 'type']);
+            ->assertJsonValidationErrors(['page', 'per_page', 'sort', 'direction', 'type', 'ocr_status']);
+    }
+
+    public function test_document_search_matches_extracted_ocr_text_and_notes_and_filters_by_ocr_status(): void
+    {
+        $user = User::factory()->create();
+        $otherUser = User::factory()->create();
+
+        $khmerDoc = Document::factory()->create([
+            'user_id' => $user->id,
+            'original_name' => 'scan-001.pdf',
+            'ocr_status' => 'completed',
+            'ocr_text' => 'សុខ ដារា ភ្នំពេញ',
+        ]);
+        $notedDoc = Document::factory()->create([
+            'user_id' => $user->id,
+            'original_name' => 'scan-002.pdf',
+            'ocr_status' => 'failed',
+            'notes' => 'Follow up on សុខ ដារា application',
+        ]);
+        Document::factory()->create([
+            'user_id' => $otherUser->id,
+            'original_name' => 'other.pdf',
+            'ocr_status' => 'completed',
+            'ocr_text' => 'សុខ ដារា',
+        ]);
+
+        Sanctum::actingAs($user);
+
+        $this->getJson('/api/documents?search='.urlencode('សុខ ដារា'))
+            ->assertOk()
+            ->assertJsonCount(2, 'data');
+
+        $this->getJson('/api/documents?search='.urlencode('សុខ ដារា').'&ocr_status=completed')
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $khmerDoc->id);
+
+        $this->getJson('/api/documents?ocr_status=failed')
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $notedDoc->id);
     }
 
     public function test_user_can_export_all_matching_owned_documents_as_csv(): void

@@ -102,6 +102,7 @@ class DocumentController extends Controller
         $rules = [
             'search' => ['sometimes', 'string', 'max:255'],
             'type' => ['sometimes', 'in:PDF,Image'],
+            'ocr_status' => ['sometimes', 'in:not_started,queued,processing,completed,failed'],
             'sort' => ['sometimes', 'in:name,date'],
             'direction' => ['sometimes', 'in:asc,desc'],
             'favorites' => ['sometimes', 'boolean'],
@@ -121,13 +122,22 @@ class DocumentController extends Controller
         return $request->user()->documents()
             ->when(
                 $filters['search'] ?? null,
-                fn ($query, $search) => $query->whereLike('original_name', "%{$search}%"),
+                fn ($query, $search) => $query->where(function ($subQuery) use ($search): void {
+                    $subQuery
+                        ->whereLike('original_name', "%{$search}%")
+                        ->orWhereLike('ocr_text', "%{$search}%")
+                        ->orWhereLike('notes', "%{$search}%");
+                }),
             )
             ->when(
                 $filters['type'] ?? null,
                 fn ($query, $type) => $type === 'PDF'
                     ? $query->where('mime_type', 'application/pdf')
                     : $query->whereIn('mime_type', ['image/png', 'image/jpeg']),
+            )
+            ->when(
+                $filters['ocr_status'] ?? null,
+                fn ($query, $ocrStatus) => $query->where('ocr_status', $ocrStatus),
             )
             ->when(
                 filter_var($filters['favorites'] ?? false, FILTER_VALIDATE_BOOLEAN),
