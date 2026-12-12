@@ -1468,6 +1468,26 @@ function App() {
               <span className="stat-label">Images in library</span>
               <strong className="stat-value">{documentSummary?.image ?? '—'}</strong>
             </article>
+            <article className="stat-card">
+              <span className="stat-icon" aria-hidden="true">OCR</span>
+              <span className="stat-label">Text extracted</span>
+              <strong className="stat-value">{documentSummary?.ocr_completed ?? '—'}</strong>
+            </article>
+            <article className="stat-card">
+              <span className="stat-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path
+                    d="M5 12.5 9.5 17 19 7.5"
+                    stroke="currentColor"
+                    strokeWidth="1.9"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+              </span>
+              <span className="stat-label">Verified forms</span>
+              <strong className="stat-value">{documentSummary?.verified_forms ?? '—'}</strong>
+            </article>
           </div>
 
           <section className="documents-panel" aria-labelledby="documents-title">
@@ -1546,7 +1566,11 @@ function App() {
                 <button
                   className="export-button"
                   type="button"
-                  disabled={isLoading || isExportingForms}
+                  disabled={
+                    isLoading ||
+                    isExportingForms ||
+                    documentSummary?.verified_forms === 0
+                  }
                   onClick={exportVerifiedForms}
                 >
                   {isExportingForms ? 'Exporting…' : 'Export verified forms'}
