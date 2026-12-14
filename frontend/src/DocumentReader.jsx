@@ -38,6 +38,7 @@ export default function DocumentReader({ text, language }) {
     const chunks = readingChunks(text)
     const current = session.current
     const voice = matchingVoices.find((value) => value.localService) ?? matchingVoices[0]
+    if (!voice || chunks.length === 0) return
     let index = 0
     ownsSpeech.current = true
     setState('playing')
