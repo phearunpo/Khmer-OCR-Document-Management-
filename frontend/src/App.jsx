@@ -174,7 +174,10 @@ function App() {
   const [isBulkDeleting, setIsBulkDeleting] = useState(false)
   const [downloadingDocumentId, setDownloadingDocumentId] = useState(null)
 
-  const closeOcrDialog = useCallback(() => setOcrDocument(null), [])
+  const closeOcrDialog = useCallback(() => {
+    setOcrDocument(null)
+    setRefreshKey((current) => current + 1)
+  }, [])
   const updateOcrStatus = useCallback((documentId, status) => {
     setDocuments((current) => current.map((document) => (
       document.id === documentId && document.ocr_status !== status
@@ -1673,7 +1676,16 @@ function App() {
                           })}
                         </td>
                         <td>{formatDocumentSize(document.size)}</td>
-                        <td><span className={`status-pill ocr-status-${document.ocr_status ?? 'not_started'}`}>{getOcrStatusLabel(document.ocr_status ?? 'not_started')}</span></td>
+                        <td>
+                          <span className={`status-pill ocr-status-${document.ocr_status ?? 'not_started'}`}>
+                            {getOcrStatusLabel(document.ocr_status ?? 'not_started')}
+                          </span>
+                          {document.has_verified_form && (
+                            <span className="status-pill ocr-status-completed" style={{ marginLeft: '6px' }}>
+                              Verified
+                            </span>
+                          )}
+                        </td>
                         <td>
                           <button
                             className="ocr-document-button"
