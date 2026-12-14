@@ -27,6 +27,18 @@ KHMER_MONTHS = {
 KHMER_TEXT_DATE = re.compile(
     r"^(?:ថ្ងៃ(?:ទី)?\s*)?(\d{1,2})\s*(?:ខែ\s*)?(" + "|".join(KHMER_MONTHS) + r")\s*(?:ឆ្នាំ\s*)?(\d{4})$"
 )
+ENGLISH_MONTHS = {
+    "jan": 1, "january": 1, "feb": 2, "february": 2, "mar": 3, "march": 3,
+    "apr": 4, "april": 4, "may": 5, "jun": 6, "june": 6, "jul": 7, "july": 7,
+    "aug": 8, "august": 8, "sep": 9, "sept": 9, "september": 9,
+    "oct": 10, "october": 10, "nov": 11, "november": 11, "dec": 12, "december": 12,
+}
+ENGLISH_DMY_DATE = re.compile(
+    r"^(\d{1,2})\s+(" + "|".join(ENGLISH_MONTHS) + r")\.?,?\s+(\d{4})$", re.IGNORECASE
+)
+ENGLISH_MDY_DATE = re.compile(
+    r"^(" + "|".join(ENGLISH_MONTHS) + r")\.?\s+(\d{1,2}),?\s+(\d{4})$", re.IGNORECASE
+)
 SEX_VALUES = {
     "ប្រុស": "ប្រុស", "ប": "ប្រុស", "m": "ប្រុស", "male": "ប្រុស",
     "ស្រី": "ស្រី", "ស": "ស្រី", "f": "ស្រី", "female": "ស្រី",
@@ -58,11 +70,23 @@ def normalize_dob(value):
             year, month, day = map(int, match.groups())
         else:
             match = KHMER_TEXT_DATE.match(ascii_value)
-            if not match:
-                return value
-            day = int(match.group(1))
-            month = KHMER_MONTHS[match.group(2)]
-            year = int(match.group(3))
+            if match:
+                day = int(match.group(1))
+                month = KHMER_MONTHS[match.group(2)]
+                year = int(match.group(3))
+            else:
+                match = ENGLISH_DMY_DATE.match(ascii_value)
+                if match:
+                    day = int(match.group(1))
+                    month = ENGLISH_MONTHS[match.group(2).lower()]
+                    year = int(match.group(3))
+                else:
+                    match = ENGLISH_MDY_DATE.match(ascii_value)
+                    if not match:
+                        return value
+                    month = ENGLISH_MONTHS[match.group(1).lower()]
+                    day = int(match.group(2))
+                    year = int(match.group(3))
     try:
         return date(year, month, day).isoformat()
     except ValueError:

@@ -40,6 +40,8 @@ class FormFieldsTest(unittest.TestCase):
         self.assertEqual("31/02/2000", normalize_dob("31/02/2000"))
         self.assertEqual("2003-08-14", normalize_dob("១៤ សីហា ២០០៣"))
         self.assertEqual("1998-01-05", normalize_dob("ថ្ងៃទី ០៥ ខែ មករា ឆ្នាំ ១៩៩៨"))
+        self.assertEqual("2003-08-14", normalize_dob("14 Aug 2003"))
+        self.assertEqual("2003-08-14", normalize_dob("August 14, 2003"))
         self.assertEqual("មិនស្គាល់", normalize_dob("មិនស្គាល់"))
 
     def test_ambiguous_repeated_fields_require_manual_entry(self):
