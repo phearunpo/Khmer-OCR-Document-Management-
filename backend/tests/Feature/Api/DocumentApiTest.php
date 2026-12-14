@@ -514,6 +514,31 @@ class DocumentApiTest extends TestCase
             ->assertJsonPath('data.0.has_verified_form', true);
     }
 
+    public function test_document_csv_export_respects_ocr_status_and_verified_forms_filters(): void
+    {
+        $user = User::factory()->create();
+        Document::factory()->create([
+            'user_id' => $user->id,
+            'original_name' => 'verified-done.pdf',
+            'ocr_status' => 'completed',
+            'verified_form' => ['doc_type' => 'admin_request_form', 'fields' => []],
+        ]);
+        Document::factory()->create([
+            'user_id' => $user->id,
+            'original_name' => 'unverified-done.pdf',
+            'ocr_status' => 'completed',
+            'verified_form' => null,
+        ]);
+
+        Sanctum::actingAs($user);
+
+        $response = $this->get('/api/documents/export?ocr_status=completed&verified_forms=1');
+        $response->assertOk();
+        $csv = $response->streamedContent();
+        $this->assertStringContainsString('verified-done.pdf', $csv);
+        $this->assertStringNotContainsString('unverified-done.pdf', $csv);
+    }
+
     public function test_user_can_export_all_matching_owned_documents_as_csv(): void
     {
         $user = User::factory()->create();
