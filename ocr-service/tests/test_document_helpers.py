@@ -4,6 +4,7 @@ from document_analysis import (
     cell,
     column_labels,
     expanded_rows,
+    finish_table,
     has_time,
     header_row_count,
     visual_lines,
@@ -51,6 +52,22 @@ class DocumentHelpersTest(unittest.TestCase):
         self.assertEqual(["Time", "Activity"], column_labels(table))
         expanded = expanded_rows(table)
         self.assertEqual("Weekly Schedule", expanded[0][1]["text"])
+
+    def test_finish_table_marks_ocr_review_reasons_and_rejects_degenerate_tables(self):
+        self.assertIsNone(finish_table([0, 0, 10, 10], [[cell("Only one row"), cell("B")]], 2, "ocr"))
+        self.assertIsNone(finish_table([0, 0, 10, 10], [[cell(""), cell("")], [cell(""), cell("")]], 2, "ocr"))
+
+        low_conf_word = {"text": "08:00", "confidence": 55}
+        rows = [
+            [cell("Time"), cell("Activity")],
+            [cell("08:00", words=[low_conf_word]), cell("")],
+        ]
+        table = finish_table([0, 0, 100, 50], rows, 2, "ocr", inferred=False)
+        self.assertIsNotNone(table)
+        self.assertTrue(table["rows"][1][0]["needs_review"])
+        self.assertIn("low OCR score", table["rows"][1][0]["review_reason"])
+        self.assertTrue(table["rows"][1][1]["needs_review"])
+        self.assertIn("No text was recognized", table["rows"][1][1]["review_reason"])
 
 
 if __name__ == "__main__":
