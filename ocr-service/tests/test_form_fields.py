@@ -1,6 +1,6 @@
 import unittest
 
-from form_fields import form_analysis, normalize_digits, normalize_dob, normalize_sex, read_form_page
+from form_fields import form_analysis, normalize_digits, normalize_dob, normalize_phone, normalize_sex, read_form_page
 
 
 def word(text, y, score=78):
@@ -105,3 +105,7 @@ class FormFieldsTest(unittest.TestCase):
         fields = form_analysis(matches, 1)["fields"]
         self.assertEqual("ស្រី", fields["sex"]["value"])
         self.assertEqual("Female", fields["sex"]["recognized_value"])
+
+    def test_normalize_phone_cleans_dashes_and_country_code_spacing(self):
+        self.assertEqual("+855 12-345-678", normalize_phone("+ ៨៥៥ ១២ – ៣៤៥ — ៦៧៨"))
+        self.assertEqual("012 345 678", normalize_phone("០១២ ៣៤៥ ៦៧៨"))

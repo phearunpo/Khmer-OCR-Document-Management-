@@ -54,6 +54,13 @@ def normalize_digits(value):
     return value.translate(KHMER_DIGITS).strip()
 
 
+def normalize_phone(value):
+    cleaned = normalize_digits(value)
+    cleaned = re.sub(r"\s*[–—-]\s*", "-", cleaned)
+    cleaned = re.sub(r"^\+\s+", "+", cleaned)
+    return cleaned
+
+
 def normalize_sex(value):
     cleaned = value.strip()
     return SEX_VALUES.get(cleaned.lower(), cleaned)
@@ -98,7 +105,9 @@ def normalize_field_value(key, value):
         return normalize_dob(value)
     if key == "sex":
         return normalize_sex(value)
-    if key in ("id_number", "phone"):
+    if key == "phone":
+        return normalize_phone(value)
+    if key == "id_number":
         return normalize_digits(value)
     return value
 
