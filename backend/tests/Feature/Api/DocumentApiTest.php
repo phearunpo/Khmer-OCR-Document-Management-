@@ -491,6 +491,29 @@ class DocumentApiTest extends TestCase
             ->assertJsonPath('data.0.id', $notedDoc->id);
     }
 
+    public function test_document_list_can_filter_verified_forms(): void
+    {
+        $user = User::factory()->create();
+        $verified = Document::factory()->create([
+            'user_id' => $user->id,
+            'original_name' => 'verified-form.pdf',
+            'verified_form' => ['doc_type' => 'admin_request_form', 'fields' => []],
+        ]);
+        Document::factory()->create([
+            'user_id' => $user->id,
+            'original_name' => 'plain.pdf',
+            'verified_form' => null,
+        ]);
+
+        Sanctum::actingAs($user);
+
+        $this->getJson('/api/documents?verified_forms=1')
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $verified->id)
+            ->assertJsonPath('data.0.has_verified_form', true);
+    }
+
     public function test_user_can_export_all_matching_owned_documents_as_csv(): void
     {
         $user = User::factory()->create();

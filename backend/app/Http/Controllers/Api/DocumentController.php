@@ -116,6 +116,7 @@ class DocumentController extends Controller
             'direction' => ['sometimes', 'in:asc,desc'],
             'favorites' => ['sometimes', 'boolean'],
             'archived' => ['sometimes', 'boolean'],
+            'verified_forms' => ['sometimes', 'boolean'],
         ];
 
         if ($includePagination) {
@@ -151,6 +152,10 @@ class DocumentController extends Controller
             ->when(
                 filter_var($filters['favorites'] ?? false, FILTER_VALIDATE_BOOLEAN),
                 fn ($query) => $query->where('is_favorite', true),
+            )
+            ->when(
+                filter_var($filters['verified_forms'] ?? false, FILTER_VALIDATE_BOOLEAN),
+                fn ($query) => $query->whereNotNull('verified_form'),
             )
             ->when(
                 filter_var($filters['archived'] ?? false, FILTER_VALIDATE_BOOLEAN),
