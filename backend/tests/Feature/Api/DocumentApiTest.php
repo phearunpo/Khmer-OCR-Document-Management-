@@ -482,7 +482,8 @@ class DocumentApiTest extends TestCase
         $this->getJson('/api/documents?search='.urlencode('សុខ ដារា').'&ocr_status=completed')
             ->assertOk()
             ->assertJsonCount(1, 'data')
-            ->assertJsonPath('data.0.id', $khmerDoc->id);
+            ->assertJsonPath('data.0.id', $khmerDoc->id)
+            ->assertJsonPath('data.0.has_verified_form', false);
 
         $this->getJson('/api/documents?ocr_status=failed')
             ->assertOk()
