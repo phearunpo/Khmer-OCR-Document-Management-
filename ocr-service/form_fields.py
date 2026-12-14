@@ -61,6 +61,11 @@ def normalize_phone(value):
     return cleaned
 
 
+def normalize_id_number(value):
+    cleaned = normalize_digits(value)
+    return re.sub(r"\s*[–—-]\s*", "-", cleaned)
+
+
 def normalize_sex(value):
     cleaned = value.strip()
     return SEX_VALUES.get(cleaned.lower(), cleaned)
@@ -108,7 +113,7 @@ def normalize_field_value(key, value):
     if key == "phone":
         return normalize_phone(value)
     if key == "id_number":
-        return normalize_digits(value)
+        return normalize_id_number(value)
     return value
 
 
