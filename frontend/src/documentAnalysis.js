@@ -1,4 +1,7 @@
 export function tableToTsv(table) {
+  if (!table || !Array.isArray(table.rows) || table.rows.length === 0 || !table.columns || table.columns < 1) {
+    return ''
+  }
   const rows = Array.from({ length: table.rows.length }, () => Array(table.columns).fill(''))
   table.rows.forEach((row, r) => row.forEach((cell, c) => {
     if (!cell) return

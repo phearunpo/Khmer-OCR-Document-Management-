@@ -54,6 +54,8 @@ test('spreadsheet copy repeats only source merged cells', () => {
 test('spreadsheet copy quotes multiline cells and prevents formulas', () => {
   const table = { columns: 2, rows: [[cell('=CMD()'), cell('A\n"B"')]] }
   assert.equal(tableToTsv(table), "'=CMD()\t\"A\n\"\"B\"\"\"")
+  assert.equal(tableToTsv(null), '')
+  assert.equal(tableToTsv({ columns: 0, rows: [] }), '')
 })
 
 test('read aloud keeps each schedule row and its column labels together', () => {
