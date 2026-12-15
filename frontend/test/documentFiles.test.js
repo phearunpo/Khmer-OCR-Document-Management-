@@ -146,9 +146,12 @@ test('counts Unicode characters consistently when validating rename length', () 
 
 test('formats document byte sizes into readable units', () => {
   assert.equal(formatDocumentSize(-1), '0 B')
+  assert.equal(formatDocumentSize(Number.NaN), '0 B')
+  assert.equal(formatDocumentSize(Number.POSITIVE_INFINITY), '0 B')
   assert.equal(formatDocumentSize(0), '0 B')
   assert.equal(formatDocumentSize(512), '512 B')
   assert.equal(formatDocumentSize(1536), '1.5 KB')
   assert.equal(formatDocumentSize(2.5 * 1024 * 1024), '2.5 MB')
+  assert.equal(formatDocumentSize(1.5 * 1024 * 1024 * 1024), '1.5 GB')
 })
 
