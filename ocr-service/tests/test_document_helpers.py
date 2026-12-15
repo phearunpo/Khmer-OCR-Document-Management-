@@ -1,8 +1,10 @@
 import unittest
 
 from document_analysis import (
+    box,
     cell,
     column_labels,
+    contains,
     expanded_rows,
     finish_table,
     has_time,
@@ -68,6 +70,14 @@ class DocumentHelpersTest(unittest.TestCase):
         self.assertIn("low OCR score", table["rows"][1][0]["review_reason"])
         self.assertTrue(table["rows"][1][1]["needs_review"])
         self.assertIn("No text was recognized", table["rows"][1][1]["review_reason"])
+
+    def test_box_and_contains_compute_bounds_and_center_membership(self):
+        first = word("A", 10, 20, x1=30, y1=35)
+        second = word("B", 25, 15, x1=50, y1=40)
+        bounds = box([first, second])
+        self.assertEqual([10, 15, 50, 40], bounds)
+        self.assertTrue(contains(bounds, word("inside", 20, 20, x1=30, y1=30)))
+        self.assertFalse(contains(bounds, word("outside", 60, 20, x1=80, y1=30)))
 
 
 if __name__ == "__main__":
