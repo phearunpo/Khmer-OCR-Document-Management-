@@ -127,11 +127,12 @@ Register in the frontend or sign in with an existing user account. For direct AP
 | `POST` | `/api/login` | Exchange email and password for a bearer token |
 | `POST` | `/api/logout` | Revoke the current bearer token (authentication required) |
 | `POST` | `/api/logout/others` | Revoke the authenticated user's other bearer tokens |
-| `GET` | `/api/documents/summary` | Return the authenticated user's document totals by type |
+| `GET` | `/api/documents/summary` | Return the authenticated user's document totals by type plus `ocr_completed`, `ocr_failed`, and `verified_forms` counts |
 | `PUT` | `/api/user` | Update the authenticated user's name and email |
 | `PUT` | `/api/user/password` | Change the authenticated user's password |
-| `GET` | `/api/documents` | List 10 documents per page by default; accepts `page`, `per_page` (1-100), `search`, `type=PDF\|Image`, `favorites=1`, `archived=1` (archived documents are excluded by default), `sort=name\|date`, and `direction=asc\|desc` (authentication required) |
-| `GET` | `/api/documents/export` | Download all matching documents as CSV using the library's search, type, favorite, archive, and sort filters |
+| `GET` | `/api/documents` | List 10 documents per page by default; accepts `page`, `per_page` (1-100), `search` (matches filename, extracted OCR text, and notes), `type=PDF\|Image`, `ocr_status=not_started\|queued\|processing\|completed\|failed`, `verified_forms=1`, `favorites=1`, `archived=1` (archived documents are excluded by default), `sort=name\|date`, and `direction=asc\|desc` (authentication required) |
+| `GET` | `/api/documents/export` | Download all matching documents as CSV using the library's search, type, OCR status, verified-form, favorite, archive, and sort filters |
+| `GET` | `/api/documents/forms/export` | Download all of the authenticated user's verified administrative forms as a single UTF-8 BOM CSV spreadsheet |
 | `GET` | `/api/documents/{id}` | Return metadata for one document owned by the authenticated user |
 | `POST` | `/api/documents/{id}/ocr` | Queue recognition with `language=khm+eng`, `khm`, or `eng`, and optional `mode=text`, `structured`, or `form`; returns 202, or 409 when already queued/processing |
 | `GET` | `/api/documents/{id}/ocr` | Read recognition status, page progress, errors, the last successful text/analysis, `result_language`, `form_revision`, and `verified_at` |
