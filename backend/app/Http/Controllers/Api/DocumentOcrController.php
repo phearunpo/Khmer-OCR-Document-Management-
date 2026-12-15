@@ -65,6 +65,7 @@ class DocumentOcrController extends Controller
             echo $document->ocr_text;
         }, pathinfo($document->original_name, PATHINFO_FILENAME).'-ocr.txt', [
             'Content-Type' => 'text/plain; charset=UTF-8',
+            'Cache-Control' => 'private, no-store',
             'X-Content-Type-Options' => 'nosniff',
         ]);
     }
@@ -114,6 +115,7 @@ class DocumentOcrController extends Controller
             fclose($output);
         }, pathinfo($document->original_name, PATHINFO_FILENAME).'-'.$table.'.csv', [
             'Content-Type' => 'text/csv; charset=UTF-8',
+            'Cache-Control' => 'private, no-store',
             'X-Content-Type-Options' => 'nosniff',
         ]);
     }
