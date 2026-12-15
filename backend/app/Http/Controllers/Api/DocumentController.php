@@ -102,6 +102,7 @@ class DocumentController extends Controller
             fclose($output);
         }, 'documents.csv', [
             'Content-Type' => 'text/csv; charset=UTF-8',
+            'Cache-Control' => 'private, no-store',
             'X-Content-Type-Options' => 'nosniff',
         ]);
     }
