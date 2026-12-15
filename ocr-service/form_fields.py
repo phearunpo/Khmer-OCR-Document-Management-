@@ -69,7 +69,12 @@ def normalize_id_number(value):
 
 def normalize_sex(value):
     cleaned = value.strip()
-    return SEX_VALUES.get(cleaned.lower(), cleaned)
+    direct = SEX_VALUES.get(cleaned.lower())
+    if direct:
+        return direct
+    tokens = [part.strip().lower() for part in re.split(r"[/()]+", cleaned) if part.strip()]
+    mapped = {SEX_VALUES[token] for token in tokens if token in SEX_VALUES}
+    return next(iter(mapped)) if len(mapped) == 1 and len(tokens) <= 2 else cleaned
 
 
 def normalize_dob(value):
