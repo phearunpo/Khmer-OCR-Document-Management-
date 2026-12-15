@@ -29,6 +29,10 @@ export function confirmedFieldCount(fields) {
   return FIELD_KEYS.filter((key) => Boolean(fields[key]?.confirmed)).length
 }
 
+export function unconfirmedFieldCount(fields) {
+  return FORM_FIELD_COUNT - confirmedFieldCount(fields)
+}
+
 export function isFormVerified(fields) {
   return confirmedFieldCount(fields) === FORM_FIELD_COUNT
 }

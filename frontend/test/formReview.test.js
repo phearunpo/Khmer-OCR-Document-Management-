@@ -14,6 +14,7 @@ import {
   normalizeFormFields,
   saveFormReviewLabel,
   saveFormReviewNotice,
+  unconfirmedFieldCount,
 } from '../src/formReview.js'
 
 function sampleFields(overrides = {}) {
@@ -256,11 +257,14 @@ test('save button labels, notices, metadata text, bbox style, and conflict detec
 test('normalizeFormFields handles undefined input and applyFieldEdit preserves field metadata', () => {
   const empty = normalizeFormFields()
   assert.equal(confirmedFieldCount(empty), 0)
+  assert.equal(unconfirmedFieldCount(empty), 6)
   assert.equal(empty.full_name_kh.value, '')
   assert.equal(empty.address.bbox, null)
 
   const initial = sampleFields()
+  assert.equal(unconfirmedFieldCount(initial), 5)
   const updated = applyFieldEdit(initial, 'dob', { value: '2003-08-15', confirmed: true })
+  assert.equal(unconfirmedFieldCount(updated), 4)
   assert.equal(updated.dob.recognized_value, '១៤/០៨/២០០៣')
   assert.equal(updated.dob.page, 1)
   assert.deepEqual(updated.dob.bbox, [0.1, 0.3, 0.4, 0.35])
