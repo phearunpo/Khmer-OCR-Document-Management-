@@ -125,4 +125,22 @@ class FormReviewTest extends TestCase
         $this->assertSame("'+855 12 345 678", $row[7]);
         $this->assertSame("'=HYPERLINK(\"bad\")", $row[8]);
     }
+
+    public function test_verified_forms_csv_export_returns_header_only_when_none_verified(): void
+    {
+        $user = User::factory()->create();
+        Document::factory()->for($user)->create(['verified_form' => null]);
+
+        Sanctum::actingAs($user);
+
+        $response = $this->get('/api/documents/forms/export');
+        $response->assertOk();
+        $csv = $response->streamedContent();
+        $this->assertStringStartsWith("\xEF\xBB\xBF", $csv);
+        $lines = array_values(array_filter(preg_split('/\r\n|\r|\n/', substr($csv, 3))));
+        $this->assertSame(
+            ['document_id,document_name,verified_at,full_name_kh,sex,dob,id_number,phone,address'],
+            $lines,
+        );
+    }
 }
