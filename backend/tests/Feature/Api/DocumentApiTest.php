@@ -53,7 +53,7 @@ class DocumentApiTest extends TestCase
         Document::factory()->create([
             'user_id' => $user->id,
             'mime_type' => 'image/jpeg',
-            'ocr_status' => 'not_started',
+            'ocr_status' => 'failed',
         ]);
         Document::factory()->count(2)->create([
             'user_id' => $otherUser->id,
@@ -71,6 +71,7 @@ class DocumentApiTest extends TestCase
                     'pdf' => 1,
                     'image' => 2,
                     'ocr_completed' => 2,
+                    'ocr_failed' => 1,
                     'verified_forms' => 1,
                 ],
             ]);
@@ -88,6 +89,7 @@ class DocumentApiTest extends TestCase
                     'pdf' => 0,
                     'image' => 0,
                     'ocr_completed' => 0,
+                    'ocr_failed' => 0,
                     'verified_forms' => 0,
                 ],
             ]);
