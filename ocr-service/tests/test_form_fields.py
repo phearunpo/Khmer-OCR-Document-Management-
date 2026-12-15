@@ -79,12 +79,16 @@ class FormFieldsTest(unittest.TestCase):
 
     def test_matches_additional_khmer_label_variants(self):
         words = [
-            word("អត្តលេខ៖ ០៩៨៧៦៥៤៣២", 10),
-            word("លេខទូរស័ព្ទទំនាក់ទំនង៖ ០៩៩ ១១២ ២៣៣", 25),
-            word("ទីលំនៅបច្ចុប្បន្ន៖ សៀមរាប", 40),
+            word("នាម និង គោត្តនាម៖ ចាន់ សុខា", 5),
+            word("កើតថ្ងៃទី៖ ០១/០២/២០០០", 20),
+            word("អត្តលេខ៖ ០៩៨៧៦៥៤៣២", 35),
+            word("លេខទូរស័ព្ទទំនាក់ទំនង៖ ០៩៩ ១១២ ២៣៣", 50),
+            word("ទីលំនៅបច្ចុប្បន្ន៖ សៀមរាប", 65),
         ]
         _, matches = read_form_page(words, 1, 100, 100)
         fields = form_analysis(matches, 1)["fields"]
+        self.assertEqual("ចាន់ សុខា", fields["full_name_kh"]["value"])
+        self.assertEqual("2000-02-01", fields["dob"]["value"])
         self.assertEqual("098765432", fields["id_number"]["value"])
         self.assertEqual("099 112 233", fields["phone"]["value"])
         self.assertEqual("សៀមរាប", fields["address"]["value"])
