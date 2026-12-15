@@ -19,6 +19,7 @@ INVISIBLE_CHARS = str.maketrans("", "", "\u200b\ufeff")
 WHITESPACE = re.compile(r"\s+")
 DMY_DATE = re.compile(r"^(\d{1,2})\s*[/\-.–—]\s*(\d{1,2})\s*[/\-.–—]\s*(\d{4})$")
 YMD_DATE = re.compile(r"^(\d{4})\s*[/\-.–—]\s*(\d{1,2})\s*[/\-.–—]\s*(\d{1,2})$")
+SPACE_DMY_DATE = re.compile(r"^(\d{1,2})\s+(\d{1,2})\s+(\d{4})$")
 KHMER_MONTHS = {
     "មករា": 1, "កុម្ភៈ": 2, "កុម្ភះ": 2, "មីនា": 3, "មេសា": 4,
     "ឧសភា": 5, "មិថុនា": 6, "កក្កដា": 7, "សីហា": 8,
@@ -73,7 +74,7 @@ def normalize_sex(value):
 
 def normalize_dob(value):
     ascii_value = normalize_digits(value)
-    match = DMY_DATE.match(ascii_value)
+    match = DMY_DATE.match(ascii_value) or SPACE_DMY_DATE.match(ascii_value)
     if match:
         day, month, year = map(int, match.groups())
     else:
