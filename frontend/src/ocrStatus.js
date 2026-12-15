@@ -14,3 +14,7 @@ export const ocrStatusFilterOptions = [
 export function getOcrStatusLabel(status) {
   return Object.hasOwn(ocrStatusLabels, status) ? ocrStatusLabels[status] : 'Unknown OCR status'
 }
+
+export function isOcrStatusActive(status) {
+  return status === 'queued' || status === 'processing'
+}

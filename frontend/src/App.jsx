@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { formatDocumentSize, validateDocumentFiles, validateDocumentRename } from './documentFiles.js'
 import OcrDialog from './OcrDialog.jsx'
-import { getOcrStatusLabel, ocrStatusFilterOptions } from './ocrStatus.js'
+import { getOcrStatusLabel, isOcrStatusActive, ocrStatusFilterOptions } from './ocrStatus.js'
 import './App.css'
 
 const filters = ['All documents', 'PDFs', 'Images', 'Verified forms', 'Favorites', 'Archived']
@@ -196,7 +196,7 @@ function App() {
   }, [])
 
   useEffect(() => {
-    const activeDocuments = documents.filter((document) => ['queued', 'processing'].includes(document.ocr_status))
+    const activeDocuments = documents.filter((document) => isOcrStatusActive(document.ocr_status))
     if (!token || activeDocuments.length === 0 || ocrDocument) return undefined
     let isCurrent = true
     const controller = new AbortController()

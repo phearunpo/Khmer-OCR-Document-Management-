@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
-import { getOcrStatusLabel } from './ocrStatus.js'
+import { getOcrStatusLabel, isOcrStatusActive } from './ocrStatus.js'
 import DocumentAnalysis from './DocumentAnalysis.jsx'
 import DocumentReader from './DocumentReader.jsx'
 
@@ -18,7 +18,7 @@ export default function OcrDialog({ document: selectedDocument, token, requestAp
   const [isStarting, setIsStarting] = useState(false)
   const [isDownloading, setIsDownloading] = useState(false)
   const [refreshKey, setRefreshKey] = useState(0)
-  const isActive = result?.status === 'queued' || result?.status === 'processing'
+  const isActive = isOcrStatusActive(result?.status)
   const hasResult = result?.text != null || Boolean(result?.analysis)
   const isForm = result?.analysis?.doc_type === 'admin_request_form'
   const resultLanguage = result?.result_language ?? result?.language
@@ -73,7 +73,7 @@ export default function OcrDialog({ document: selectedDocument, token, requestAp
         if (response.data.language) setLanguage(response.data.language)
         if (response.data.status !== 'not_started') setMode(response.data.mode ?? 'text')
         onStatusChange(selectedDocument.id, response.data.status)
-        if (['queued', 'processing'].includes(response.data.status)) {
+        if (isOcrStatusActive(response.data.status)) {
           timer = window.setTimeout(loadStatus, 1500)
         }
       } catch (failure) {
