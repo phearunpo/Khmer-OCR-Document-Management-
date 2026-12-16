@@ -24,6 +24,7 @@ class DocumentResource extends JsonResource
             'is_archived' => $this->archived_at !== null,
             'ocr_status' => $this->ocr_status ?? 'not_started',
             'has_verified_form' => $this->verified_form !== null,
+            'verified_at' => $this->verified_form['verified_at'] ?? null,
             'created_at' => $this->created_at?->toIso8601String(),
         ];
     }

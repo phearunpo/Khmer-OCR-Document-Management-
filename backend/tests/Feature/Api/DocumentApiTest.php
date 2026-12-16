@@ -499,7 +499,11 @@ class DocumentApiTest extends TestCase
         $verified = Document::factory()->create([
             'user_id' => $user->id,
             'original_name' => 'verified-form.pdf',
-            'verified_form' => ['doc_type' => 'admin_request_form', 'fields' => []],
+            'verified_form' => [
+                'doc_type' => 'admin_request_form',
+                'verified_at' => '2026-12-16T10:00:00+00:00',
+                'fields' => [],
+            ],
         ]);
         Document::factory()->create([
             'user_id' => $user->id,
@@ -513,7 +517,8 @@ class DocumentApiTest extends TestCase
             ->assertOk()
             ->assertJsonCount(1, 'data')
             ->assertJsonPath('data.0.id', $verified->id)
-            ->assertJsonPath('data.0.has_verified_form', true);
+            ->assertJsonPath('data.0.has_verified_form', true)
+            ->assertJsonPath('data.0.verified_at', '2026-12-16T10:00:00+00:00');
     }
 
     public function test_document_csv_export_respects_ocr_status_and_verified_forms_filters(): void
