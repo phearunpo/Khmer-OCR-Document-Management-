@@ -130,6 +130,14 @@ test('rejects document rename with empty name, slashes, or excessive length', ()
     'Document name cannot contain slashes.',
   )
   assert.equal(
+    validateDocumentRename('bad\u0000name.pdf', 'application/pdf'),
+    'Document name cannot contain control characters.',
+  )
+  assert.equal(
+    validateDocumentRename('bad\nname.pdf', 'application/pdf'),
+    'Document name cannot contain control characters.',
+  )
+  assert.equal(
     validateDocumentRename(`${'a'.repeat(252)}.pdf`, 'application/pdf'),
     'Document name cannot exceed 255 characters.',
   )

@@ -52,6 +52,13 @@ export function validateDocumentRename(name, mimeType) {
     return 'Document name cannot contain slashes.'
   }
 
+  for (const char of trimmed) {
+    const code = char.charCodeAt(0)
+    if (code < 32 || code === 127) {
+      return 'Document name cannot contain control characters.'
+    }
+  }
+
   const allowedExtensions = getAllowedDocumentExtensions(mimeType)
   const dotIndex = trimmed.lastIndexOf('.')
   const extension = dotIndex > 0 ? trimmed.slice(dotIndex + 1).toLowerCase() : ''
