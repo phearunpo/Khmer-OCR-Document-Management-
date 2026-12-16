@@ -56,14 +56,14 @@ def normalize_digits(value):
 
 
 def normalize_phone(value):
-    cleaned = normalize_digits(value)
+    cleaned = normalize_digits(value).rstrip(".,;:")
     cleaned = re.sub(r"\s*[–—-]\s*", "-", cleaned)
     cleaned = re.sub(r"^\+\s+", "+", cleaned)
     return cleaned
 
 
 def normalize_id_number(value):
-    cleaned = normalize_digits(value)
+    cleaned = normalize_digits(value).rstrip(".,;:")
     return re.sub(r"\s*[–—-]\s*", "-", cleaned)
 
 
