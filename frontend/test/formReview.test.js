@@ -9,6 +9,7 @@ import {
   buildFormReviewPayload,
   confirmedFieldCount,
   fieldMetaText,
+  hasFieldChanges,
   isConflictError,
   isFormVerified,
   normalizeFormFields,
@@ -269,4 +270,7 @@ test('normalizeFormFields handles undefined input and applyFieldEdit preserves f
   assert.equal(updated.dob.page, 1)
   assert.deepEqual(updated.dob.bbox, [0.1, 0.3, 0.4, 0.35])
   assert.equal(updated.dob.confirmed, true)
+  assert.equal(hasFieldChanges(empty), false)
+  assert.equal(hasFieldChanges(initial), true)
+  assert.equal(hasFieldChanges(applyFieldEdit(empty, 'phone', { value: '012 345 678' })), true)
 })

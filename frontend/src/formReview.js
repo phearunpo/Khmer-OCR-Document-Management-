@@ -37,6 +37,10 @@ export function isFormVerified(fields) {
   return confirmedFieldCount(fields) === FORM_FIELD_COUNT
 }
 
+export function hasFieldChanges(fields) {
+  return FIELD_KEYS.some((key) => (fields[key]?.value ?? '') !== (fields[key]?.recognized_value ?? ''))
+}
+
 export function applyFieldEdit(fields, key, patch) {
   return {
     ...fields,
