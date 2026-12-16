@@ -48,6 +48,12 @@ export function applyFieldEdit(fields, key, patch) {
   }
 }
 
+export function confirmAllFields(fields) {
+  return Object.fromEntries(
+    FIELD_KEYS.map((key) => [key, { ...EMPTY_FIELD, ...(fields[key] ?? {}), confirmed: true }]),
+  )
+}
+
 export function buildFormReviewPayload(revision, fields) {
   return {
     revision,

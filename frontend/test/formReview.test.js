@@ -7,6 +7,7 @@ import {
   applyFieldEdit,
   bboxOverlayStyle,
   buildFormReviewPayload,
+  confirmAllFields,
   confirmedFieldCount,
   fieldMetaText,
   hasFieldChanges,
@@ -273,4 +274,9 @@ test('normalizeFormFields handles undefined input and applyFieldEdit preserves f
   assert.equal(hasFieldChanges(empty), false)
   assert.equal(hasFieldChanges(initial), true)
   assert.equal(hasFieldChanges(applyFieldEdit(empty, 'phone', { value: '012 345 678' })), true)
+
+  const allConfirmed = confirmAllFields(initial)
+  assert.equal(isFormVerified(allConfirmed), true)
+  assert.equal(unconfirmedFieldCount(allConfirmed), 0)
+  assert.equal(initial.address.confirmed, false)
 })
