@@ -123,3 +123,13 @@ class FormFieldsTest(unittest.TestCase):
     def test_normalize_id_number_cleans_digits_and_dash_spacing(self):
         self.assertEqual("012-345-678", normalize_id_number("០១២ – ៣៤៥ — ៦៧៨"))
         self.assertEqual("012345678", normalize_id_number(" ០១២៣៤៥៦៧៨, "))
+
+    def test_matches_permanent_address_and_bilingual_gender_label(self):
+        words = [
+            word("ភេទ / Gender: ស្រី", 10),
+            word("អាសយដ្ឋានអចិន្ត្រៃយ៍៖ បាត់ដំបង", 30),
+        ]
+        _, matches = read_form_page(words, 1, 100, 100)
+        fields = form_analysis(matches, 1)["fields"]
+        self.assertEqual("ស្រី", fields["sex"]["value"])
+        self.assertEqual("បាត់ដំបង", fields["address"]["value"])
