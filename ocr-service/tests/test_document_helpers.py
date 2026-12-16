@@ -79,6 +79,11 @@ class DocumentHelpersTest(unittest.TestCase):
         self.assertTrue(contains(bounds, word("inside", 20, 20, x1=30, y1=30)))
         self.assertFalse(contains(bounds, word("outside", 60, 20, x1=80, y1=30)))
 
+    def test_column_labels_falls_back_to_numbered_columns_without_headers(self):
+        rows = [[cell("A"), cell("B"), cell("C")]]
+        table = {"columns": 3, "rows": rows, "header_rows": 0}
+        self.assertEqual(["Column 1", "Column 2", "Column 3"], column_labels(table))
+
 
 if __name__ == "__main__":
     unittest.main()
