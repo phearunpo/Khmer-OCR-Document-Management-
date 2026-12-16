@@ -548,6 +548,35 @@ class DocumentApiTest extends TestCase
         $this->assertStringNotContainsString('unverified-done.pdf', $csv);
     }
 
+    public function test_ocr_text_search_is_case_insensitive_and_respects_archive_scope(): void
+    {
+        $user = User::factory()->create();
+        $active = Document::factory()->create([
+            'user_id' => $user->id,
+            'original_name' => 'active.pdf',
+            'ocr_text' => 'Ministry of Education Certificate',
+            'archived_at' => null,
+        ]);
+        $archived = Document::factory()->create([
+            'user_id' => $user->id,
+            'original_name' => 'archived.pdf',
+            'ocr_text' => 'Ministry of Education Certificate',
+            'archived_at' => now(),
+        ]);
+
+        Sanctum::actingAs($user);
+
+        $this->getJson('/api/documents?search=education')
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $active->id);
+
+        $this->getJson('/api/documents?search=EDUCATION&archived=1')
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $archived->id);
+    }
+
     public function test_user_can_export_all_matching_owned_documents_as_csv(): void
     {
         $user = User::factory()->create();
