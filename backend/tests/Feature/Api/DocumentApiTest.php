@@ -598,6 +598,17 @@ class DocumentApiTest extends TestCase
             ->assertJsonPath('data.1.id', $large->id);
     }
 
+    public function test_document_csv_export_sets_private_no_store_and_nosniff_headers(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+
+        $response = $this->get('/api/documents/export');
+        $response->assertOk()
+            ->assertHeader('X-Content-Type-Options', 'nosniff');
+        $this->assertStringContainsString('no-store', (string) $response->headers->get('Cache-Control'));
+        $this->assertStringContainsString('private', (string) $response->headers->get('Cache-Control'));
+    }
+
     public function test_user_can_export_all_matching_owned_documents_as_csv(): void
     {
         $user = User::factory()->create();
