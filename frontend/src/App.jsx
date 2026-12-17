@@ -1558,6 +1558,8 @@ function App() {
                     <option value="date-asc">Oldest first</option>
                     <option value="name-asc">Name A to Z</option>
                     <option value="name-desc">Name Z to A</option>
+                    <option value="size-desc">Largest first</option>
+                    <option value="size-asc">Smallest first</option>
                   </select>
                 </label>
                 <button
