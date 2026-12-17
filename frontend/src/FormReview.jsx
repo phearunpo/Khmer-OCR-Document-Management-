@@ -6,6 +6,7 @@ import {
   applyFieldEdit,
   bboxOverlayStyle,
   buildFormReviewPayload,
+  confirmAllFields,
   confirmedFieldCount,
   fieldMetaText,
   isConflictError,
@@ -155,9 +156,16 @@ export default function FormReview({ result, selectedDocument, token, requestApi
               onChange={event => edit(key, { confirmed: event.target.checked })} /> Confirm value{field.value ? '' : ' is blank'}</label>
           </div>
         })}
-        <button type="button" className="upload-button" disabled={!dirty} onClick={save}>
-          {saveFormReviewLabel({ saving, fields })}
-        </button>
+        <div className="ocr-result-actions">
+          {count < FORM_FIELD_COUNT && (
+            <button type="button" className="page-button" onClick={() => setFields(current => confirmAllFields(current))}>
+              Confirm all
+            </button>
+          )}
+          <button type="button" className="upload-button" disabled={!dirty} onClick={save}>
+            {saveFormReviewLabel({ saving, fields })}
+          </button>
+        </div>
       </fieldset>
       {error && <p role="alert">{error} {isConflictError(error) && <button type="button" className="page-button" onClick={async () => {
         try {

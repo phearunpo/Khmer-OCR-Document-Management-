@@ -114,6 +114,7 @@ test('FormReview renders all six Khmer labels, confirmation count, metadata, bbo
     assert.match(html, /Page 1 · PDF text · OCR: ១៤\/០៨\/២០០៣/)
     assert.match(html, /Locate this field on the original\./)
     assert.match(html, /Confirm value is blank/)
+    assert.match(html, /Confirm all/)
     assert.match(html, /Save review draft/)
     assert.match(html, /class="field-location"/)
     assert.match(html, /left:10%/)
