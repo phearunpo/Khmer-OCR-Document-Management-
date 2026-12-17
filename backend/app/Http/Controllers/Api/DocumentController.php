@@ -30,6 +30,9 @@ class DocumentController extends Controller
         $ocrCompletedCount = (clone $userDocuments)
             ->where('ocr_status', 'completed')
             ->count();
+        $ocrProcessingCount = (clone $userDocuments)
+            ->whereIn('ocr_status', ['queued', 'processing'])
+            ->count();
         $ocrFailedCount = (clone $userDocuments)
             ->where('ocr_status', 'failed')
             ->count();
@@ -43,6 +46,7 @@ class DocumentController extends Controller
                 'pdf' => $pdfCount,
                 'image' => $imageCount,
                 'ocr_completed' => $ocrCompletedCount,
+                'ocr_processing' => $ocrProcessingCount,
                 'ocr_failed' => $ocrFailedCount,
                 'verified_forms' => $verifiedFormsCount,
             ],
