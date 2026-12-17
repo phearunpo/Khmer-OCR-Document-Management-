@@ -52,9 +52,7 @@ class DocumentController extends Controller
     public function index(Request $request): AnonymousResourceCollection
     {
         $filters = $this->documentFilters($request, includePagination: true);
-        $sortColumn = ($filters['sort'] ?? 'date') === 'name'
-            ? 'original_name'
-            : 'created_at';
+        $sortColumn = $this->sortColumn($filters['sort'] ?? 'date');
         $sortDirection = $filters['direction'] ?? 'desc';
 
         $documents = $this->filteredDocuments($request, $filters)
@@ -69,9 +67,7 @@ class DocumentController extends Controller
     public function export(Request $request): StreamedResponse
     {
         $filters = $this->documentFilters($request);
-        $sortColumn = ($filters['sort'] ?? 'date') === 'name'
-            ? 'original_name'
-            : 'created_at';
+        $sortColumn = $this->sortColumn($filters['sort'] ?? 'date');
         $sortDirection = $filters['direction'] ?? 'desc';
         $documents = $this->filteredDocuments($request, $filters)
             ->orderBy($sortColumn, $sortDirection)
@@ -117,7 +113,7 @@ class DocumentController extends Controller
             'search' => ['sometimes', 'string', 'max:255'],
             'type' => ['sometimes', 'in:PDF,Image'],
             'ocr_status' => ['sometimes', 'in:not_started,queued,processing,completed,failed'],
-            'sort' => ['sometimes', 'in:name,date'],
+            'sort' => ['sometimes', 'in:name,date,size'],
             'direction' => ['sometimes', 'in:asc,desc'],
             'favorites' => ['sometimes', 'boolean'],
             'archived' => ['sometimes', 'boolean'],
@@ -167,6 +163,15 @@ class DocumentController extends Controller
                 fn ($query) => $query->whereNotNull('archived_at'),
                 fn ($query) => $query->whereNull('archived_at'),
             );
+    }
+
+    private function sortColumn(string $sort): string
+    {
+        return match ($sort) {
+            'name' => 'original_name',
+            'size' => 'file_size',
+            default => 'created_at',
+        };
     }
 
     private function protectCsvValue(string $value): string

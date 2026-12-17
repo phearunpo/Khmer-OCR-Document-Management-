@@ -577,6 +577,25 @@ class DocumentApiTest extends TestCase
             ->assertJsonPath('data.0.id', $archived->id);
     }
 
+    public function test_document_list_can_be_sorted_by_size(): void
+    {
+        $user = User::factory()->create();
+        $small = Document::factory()->create(['user_id' => $user->id, 'file_size' => 1024]);
+        $large = Document::factory()->create(['user_id' => $user->id, 'file_size' => 20480]);
+
+        Sanctum::actingAs($user);
+
+        $this->getJson('/api/documents?sort=size&direction=desc')
+            ->assertOk()
+            ->assertJsonPath('data.0.id', $large->id)
+            ->assertJsonPath('data.1.id', $small->id);
+
+        $this->getJson('/api/documents?sort=size&direction=asc')
+            ->assertOk()
+            ->assertJsonPath('data.0.id', $small->id)
+            ->assertJsonPath('data.1.id', $large->id);
+    }
+
     public function test_user_can_export_all_matching_owned_documents_as_csv(): void
     {
         $user = User::factory()->create();
