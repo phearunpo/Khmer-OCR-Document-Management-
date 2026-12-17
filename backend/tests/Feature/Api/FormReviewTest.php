@@ -143,4 +143,40 @@ class FormReviewTest extends TestCase
             $lines,
         );
     }
+
+    public function test_saving_form_edits_preserves_original_recognized_value_and_location_metadata(): void
+    {
+        $user = User::factory()->create();
+        $fields = array_fill_keys(['full_name_kh', 'sex', 'dob', 'id_number', 'phone', 'address'], [
+            'value' => '', 'recognized_value' => '', 'confirmed' => false, 'confidence' => null, 'page' => null, 'bbox' => null,
+        ]);
+        $fields['dob'] = [
+            'value' => '2003-08-14',
+            'recognized_value' => '១៤/០៨/២០០៣',
+            'confirmed' => false,
+            'confidence' => 91.5,
+            'page' => 2,
+            'bbox' => [0.1, 0.2, 0.5, 0.25],
+        ];
+        $revision = (string) Str::uuid();
+        $document = Document::factory()->for($user)->create([
+            'ocr_status' => 'completed',
+            'form_revision' => $revision,
+            'ocr_analysis' => ['doc_type' => 'admin_request_form', 'fields' => $fields],
+        ]);
+
+        Sanctum::actingAs($user);
+        $edits = array_fill_keys(array_keys($fields), ['value' => '', 'confirmed' => false]);
+        $edits['dob'] = ['value' => '2003-08-15', 'confirmed' => true];
+
+        $this->putJson('/api/documents/'.$document->id.'/ocr/form', [
+            'revision' => $revision,
+            'fields' => $edits,
+        ])->assertOk()
+            ->assertJsonPath('data.analysis.fields.dob.value', '2003-08-15')
+            ->assertJsonPath('data.analysis.fields.dob.recognized_value', '១៤/០៨/២០០៣')
+            ->assertJsonPath('data.analysis.fields.dob.confidence', 91.5)
+            ->assertJsonPath('data.analysis.fields.dob.page', 2)
+            ->assertJsonPath('data.analysis.fields.dob.bbox', [0.1, 0.2, 0.5, 0.25]);
+    }
 }
