@@ -35,10 +35,10 @@ ENGLISH_MONTHS = {
     "oct": 10, "october": 10, "nov": 11, "november": 11, "dec": 12, "december": 12,
 }
 ENGLISH_DMY_DATE = re.compile(
-    r"^(\d{1,2})\s+(" + "|".join(ENGLISH_MONTHS) + r")\.?,?\s+(\d{4})$", re.IGNORECASE
+    r"^(\d{1,2})(?:st|nd|rd|th)?\s+(" + "|".join(ENGLISH_MONTHS) + r")\.?,?\s+(\d{4})$", re.IGNORECASE
 )
 ENGLISH_MDY_DATE = re.compile(
-    r"^(" + "|".join(ENGLISH_MONTHS) + r")\.?\s+(\d{1,2}),?\s+(\d{4})$", re.IGNORECASE
+    r"^(" + "|".join(ENGLISH_MONTHS) + r")\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})$", re.IGNORECASE
 )
 SEX_VALUES = {
     "ប្រុស": "ប្រុស", "ប": "ប្រុស", "m": "ប្រុស", "male": "ប្រុស",
