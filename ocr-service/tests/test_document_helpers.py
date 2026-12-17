@@ -84,6 +84,15 @@ class DocumentHelpersTest(unittest.TestCase):
         table = {"columns": 3, "rows": rows, "header_rows": 0}
         self.assertEqual(["Column 1", "Column 2", "Column 3"], column_labels(table))
 
+    def test_cell_computes_average_confidence_and_review_threshold_boundary(self):
+        passing = cell("OK", words=[{"confidence": 70}, {"confidence": 90}])
+        self.assertEqual(80.0, passing["confidence"])
+        self.assertFalse(passing["needs_review"])
+
+        borderline = cell("Check", words=[{"confidence": 69}, {"confidence": 95}])
+        self.assertEqual(82.0, borderline["confidence"])
+        self.assertTrue(borderline["needs_review"])
+
 
 if __name__ == "__main__":
     unittest.main()
