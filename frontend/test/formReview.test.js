@@ -14,6 +14,7 @@ import {
   isConflictError,
   isFormVerified,
   normalizeFormFields,
+  resetFormFields,
   saveFormReviewLabel,
   saveFormReviewNotice,
   unconfirmedFieldCount,
@@ -280,4 +281,9 @@ test('normalizeFormFields handles undefined input and applyFieldEdit preserves f
   assert.equal(isFormVerified(allConfirmed), true)
   assert.equal(unconfirmedFieldCount(allConfirmed), 0)
   assert.equal(initial.address.confirmed, false)
+
+  const reverted = resetFormFields(allConfirmed)
+  assert.equal(confirmedFieldCount(reverted), 0)
+  assert.equal(reverted.dob.value, '១៤/០៨/២០០៣')
+  assert.equal(hasFieldChanges(reverted), false)
 })

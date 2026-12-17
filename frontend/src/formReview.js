@@ -54,6 +54,15 @@ export function confirmAllFields(fields) {
   )
 }
 
+export function resetFormFields(fields) {
+  return Object.fromEntries(
+    FIELD_KEYS.map((key) => {
+      const current = { ...EMPTY_FIELD, ...(fields[key] ?? {}) }
+      return [key, { ...current, value: current.recognized_value, confirmed: false }]
+    }),
+  )
+}
+
 export function buildFormReviewPayload(revision, fields) {
   return {
     revision,
