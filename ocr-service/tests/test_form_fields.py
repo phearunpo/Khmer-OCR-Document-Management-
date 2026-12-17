@@ -128,10 +128,14 @@ class FormFieldsTest(unittest.TestCase):
 
     def test_matches_permanent_address_and_bilingual_gender_label(self):
         words = [
-            word("ភេទ / Gender: ស្រី", 10),
-            word("អាសយដ្ឋានអចិន្ត្រៃយ៍៖ បាត់ដំបង", 30),
+            word("ឈ្មោះអ្នកដាក់ពាក្យ៖ លី សុភា", 5),
+            word("ភេទ / Gender: ស្រី", 20),
+            word("លេខទំនាក់ទំនង៖ ០១៧ ៨៨៨ ៩៩៩", 35),
+            word("អាសយដ្ឋានអចិន្ត្រៃយ៍៖ បាត់ដំបង", 50),
         ]
         _, matches = read_form_page(words, 1, 100, 100)
         fields = form_analysis(matches, 1)["fields"]
+        self.assertEqual("លី សុភា", fields["full_name_kh"]["value"])
         self.assertEqual("ស្រី", fields["sex"]["value"])
+        self.assertEqual("017 888 999", fields["phone"]["value"])
         self.assertEqual("បាត់ដំបង", fields["address"]["value"])
