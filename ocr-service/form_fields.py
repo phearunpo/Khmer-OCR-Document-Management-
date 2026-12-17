@@ -131,7 +131,7 @@ def label_pattern(label):
 
 ANCHORS = re.compile("|".join("(?P<" + key + ">" + "|".join(map(label_pattern, labels)) + ")"
                                for key, labels in LABELS.items()), re.IGNORECASE)
-SEPARATOR = re.compile(r"^(?:\s*[:៖ៈ：]\s*|\s+|$)")
+SEPARATOR = re.compile(r"^(?:\s*[:៖ៈ：=\-–—]\s*|\s+|$)")
 
 
 def read_form_page(words, number, width, height):

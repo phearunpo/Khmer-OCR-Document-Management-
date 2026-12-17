@@ -139,3 +139,13 @@ class FormFieldsTest(unittest.TestCase):
         self.assertEqual("ស្រី", fields["sex"]["value"])
         self.assertEqual("017 888 999", fields["phone"]["value"])
         self.assertEqual("បាត់ដំបង", fields["address"]["value"])
+
+    def test_supports_dash_and_equals_label_separators(self):
+        words = [
+            word("Name - Sok Dara", 10),
+            word("Phone = 012 345 678", 30),
+        ]
+        _, matches = read_form_page(words, 1, 100, 100)
+        fields = form_analysis(matches, 1)["fields"]
+        self.assertEqual("Sok Dara", fields["full_name_kh"]["value"])
+        self.assertEqual("012 345 678", fields["phone"]["value"])
