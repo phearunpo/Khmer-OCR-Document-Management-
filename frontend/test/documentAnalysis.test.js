@@ -3,7 +3,7 @@ import test from 'node:test'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { createServer } from 'vite'
-import { readingChunks, tableToTsv } from '../src/documentAnalysis.js'
+import { countReviewCells, readingChunks, tableToTsv } from '../src/documentAnalysis.js'
 
 test('table view renders source spans, blank cells, Unicode and escaped document text', async () => {
   const server = await createServer({ server: { middlewareMode: true, watch: null }, appType: 'custom', logLevel: 'silent' })
@@ -72,4 +72,25 @@ test('long reading chunks preserve Khmer graphemes and all source characters', (
   assert.deepEqual(readingChunks(null), [])
   assert.deepEqual(readingChunks('   \n\n  '), [])
   assert.deepEqual(readingChunks('Hello world', 0), ['Hello world'])
+})
+
+test('countReviewCells totals flagged table cells across pages safely', () => {
+  assert.equal(countReviewCells(null), 0)
+  assert.equal(countReviewCells({ pages: [] }), 0)
+  assert.equal(countReviewCells({
+    pages: [
+      {
+        blocks: [
+          { type: 'paragraph', text: 'Header' },
+          {
+            type: 'table',
+            rows: [
+              [{ text: 'A', needs_review: false }, { text: 'B', needs_review: true }],
+              [null, { text: '', needs_review: true }],
+            ],
+          },
+        ],
+      },
+    ],
+  }), 2)
 })

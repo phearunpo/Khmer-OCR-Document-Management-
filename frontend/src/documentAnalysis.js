@@ -38,3 +38,19 @@ export function readingChunks(text, maxLength = 450) {
   }
   return chunks
 }
+
+export function countReviewCells(analysis) {
+  if (!analysis || !Array.isArray(analysis.pages)) return 0
+  let total = 0
+  for (const page of analysis.pages) {
+    for (const block of page?.blocks ?? []) {
+      if (block?.type !== 'table' || !Array.isArray(block.rows)) continue
+      for (const row of block.rows) {
+        for (const cell of row ?? []) {
+          if (cell?.needs_review) total += 1
+        }
+      }
+    }
+  }
+  return total
+}
