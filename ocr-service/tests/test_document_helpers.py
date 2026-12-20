@@ -93,6 +93,23 @@ class DocumentHelpersTest(unittest.TestCase):
         self.assertEqual(82.0, borderline["confidence"])
         self.assertTrue(borderline["needs_review"])
 
+    def test_expanded_rows_clamps_out_of_bounds_spans_and_has_time_rejects_invalid_hours(self):
+        rows = [
+            [cell("Merged", rowspan=5, colspan=4), None],
+            [None, cell("Tail")],
+        ]
+        expanded = expanded_rows({"columns": 2, "rows": rows})
+        self.assertEqual("Merged", expanded[0][0]["text"])
+        self.assertEqual("Merged", expanded[0][1]["text"])
+        self.assertEqual("Merged", expanded[1][0]["text"])
+        self.assertEqual("Tail", expanded[1][1]["text"])
+
+        self.assertTrue(has_time("23:59"))
+        self.assertTrue(has_time("១៤h៣០"))
+        self.assertTrue(has_time("12 a.m."))
+        self.assertFalse(has_time("24:00"))
+        self.assertFalse(has_time("25:10"))
+
 
 if __name__ == "__main__":
     unittest.main()
