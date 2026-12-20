@@ -96,6 +96,7 @@ class DocumentController extends Controller
                 'created_at',
                 'is_favorite',
                 'is_archived',
+                'ocr_status',
             ], ',', '"', '');
 
             foreach ($documents->cursor() as $document) {
@@ -108,6 +109,7 @@ class DocumentController extends Controller
                     $document->created_at->toIso8601String(),
                     $document->is_favorite ? 1 : 0,
                     $document->archived_at !== null ? 1 : 0,
+                    $document->ocr_status,
                 ], ',', '"', '');
             }
 
