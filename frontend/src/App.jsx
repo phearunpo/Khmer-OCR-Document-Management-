@@ -1479,6 +1479,7 @@ function App() {
               <span className="stat-icon" aria-hidden="true">OCR</span>
               <span className="stat-label">
                 Text extracted
+                {documentSummary?.ocr_processing > 0 ? ` · ${documentSummary.ocr_processing} active` : ''}
                 {documentSummary?.ocr_failed > 0 ? ` · ${documentSummary.ocr_failed} failed` : ''}
               </span>
               <strong className="stat-value">{documentSummary?.ocr_completed ?? '—'}</strong>
