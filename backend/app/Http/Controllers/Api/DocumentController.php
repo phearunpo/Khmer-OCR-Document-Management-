@@ -39,6 +39,12 @@ class DocumentController extends Controller
         $verifiedFormsCount = (clone $userDocuments)
             ->whereNotNull('verified_form')
             ->count();
+        $favoritesCount = (clone $userDocuments)
+            ->where('is_favorite', true)
+            ->count();
+        $archivedCount = (clone $userDocuments)
+            ->whereNotNull('archived_at')
+            ->count();
 
         return response()->json([
             'data' => [
@@ -49,6 +55,8 @@ class DocumentController extends Controller
                 'ocr_processing' => $ocrProcessingCount,
                 'ocr_failed' => $ocrFailedCount,
                 'verified_forms' => $verifiedFormsCount,
+                'favorites' => $favoritesCount,
+                'archived' => $archivedCount,
             ],
         ]);
     }

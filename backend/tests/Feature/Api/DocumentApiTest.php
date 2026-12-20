@@ -43,12 +43,14 @@ class DocumentApiTest extends TestCase
             'user_id' => $user->id,
             'mime_type' => 'application/pdf',
             'ocr_status' => 'completed',
+            'is_favorite' => true,
             'verified_form' => ['doc_type' => 'admin_request_form', 'fields' => []],
         ]);
         Document::factory()->create([
             'user_id' => $user->id,
             'mime_type' => 'image/png',
             'ocr_status' => 'completed',
+            'archived_at' => now(),
         ]);
         Document::factory()->create([
             'user_id' => $user->id,
@@ -74,6 +76,8 @@ class DocumentApiTest extends TestCase
                     'ocr_processing' => 0,
                     'ocr_failed' => 1,
                     'verified_forms' => 1,
+                    'favorites' => 1,
+                    'archived' => 1,
                 ],
             ]);
     }
@@ -93,6 +97,8 @@ class DocumentApiTest extends TestCase
                     'ocr_processing' => 0,
                     'ocr_failed' => 0,
                     'verified_forms' => 0,
+                    'favorites' => 0,
+                    'archived' => 0,
                 ],
             ]);
     }
