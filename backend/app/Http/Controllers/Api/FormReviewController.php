@@ -66,6 +66,7 @@ class FormReviewController extends Controller
         return response()->json($record->verified_form, 200, [
             'Content-Disposition' => 'attachment; filename="verified-form-'.$record->id.'.json"',
             'Cache-Control' => 'private, no-store',
+            'X-Content-Type-Options' => 'nosniff',
         ], JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
     }
 

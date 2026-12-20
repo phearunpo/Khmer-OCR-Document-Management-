@@ -179,4 +179,29 @@ class FormReviewTest extends TestCase
             ->assertJsonPath('data.analysis.fields.dob.page', 2)
             ->assertJsonPath('data.analysis.fields.dob.bbox', [0.1, 0.2, 0.5, 0.25]);
     }
+
+    public function test_verified_form_json_and_csv_exports_set_private_no_store_and_nosniff_headers(): void
+    {
+        $user = User::factory()->create();
+        $document = Document::factory()->for($user)->create([
+            'verified_form' => [
+                'doc_type' => 'admin_request_form',
+                'verified_at' => '2026-12-20T00:00:00+00:00',
+                'fields' => [],
+            ],
+        ]);
+        Sanctum::actingAs($user);
+
+        $jsonResponse = $this->get('/api/documents/'.$document->id.'/ocr/form/download')
+            ->assertOk()
+            ->assertHeader('X-Content-Type-Options', 'nosniff');
+        $this->assertStringContainsString('no-store', (string) $jsonResponse->headers->get('Cache-Control'));
+        $this->assertStringContainsString('private', (string) $jsonResponse->headers->get('Cache-Control'));
+
+        $csvResponse = $this->get('/api/documents/forms/export')
+            ->assertOk()
+            ->assertHeader('X-Content-Type-Options', 'nosniff');
+        $this->assertStringContainsString('no-store', (string) $csvResponse->headers->get('Cache-Control'));
+        $this->assertStringContainsString('private', (string) $csvResponse->headers->get('Cache-Control'));
+    }
 }
