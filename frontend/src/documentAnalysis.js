@@ -54,3 +54,14 @@ export function countReviewCells(analysis) {
   }
   return total
 }
+
+export function countTables(analysis) {
+  if (!analysis || !Array.isArray(analysis.pages)) return 0
+  let total = 0
+  for (const page of analysis.pages) {
+    for (const block of page?.blocks ?? []) {
+      if (block?.type === 'table') total += 1
+    }
+  }
+  return total
+}

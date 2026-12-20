@@ -3,7 +3,7 @@ import test from 'node:test'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { createServer } from 'vite'
-import { countReviewCells, readingChunks, tableToTsv } from '../src/documentAnalysis.js'
+import { countReviewCells, countTables, readingChunks, tableToTsv } from '../src/documentAnalysis.js'
 
 test('table view renders source spans, blank cells, Unicode and escaped document text', async () => {
   const server = await createServer({ server: { middlewareMode: true, watch: null }, appType: 'custom', logLevel: 'silent' })
@@ -93,4 +93,15 @@ test('countReviewCells totals flagged table cells across pages safely', () => {
       },
     ],
   }), 2)
+})
+
+test('countTables counts table blocks across pages safely', () => {
+  assert.equal(countTables(null), 0)
+  assert.equal(countTables({ pages: [] }), 0)
+  assert.equal(countTables({
+    pages: [
+      { blocks: [{ type: 'paragraph', text: 'Intro' }, { type: 'table', rows: [] }] },
+      { blocks: [{ type: 'table', rows: [] }, { type: 'table', rows: [] }] },
+    ],
+  }), 3)
 })
