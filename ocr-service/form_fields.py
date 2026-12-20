@@ -41,8 +41,8 @@ ENGLISH_MDY_DATE = re.compile(
     r"^(" + "|".join(ENGLISH_MONTHS) + r")\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})$", re.IGNORECASE
 )
 SEX_VALUES = {
-    "ប្រុស": "ប្រុស", "ប": "ប្រុស", "m": "ប្រុស", "male": "ប្រុស",
-    "ស្រី": "ស្រី", "ស": "ស្រី", "f": "ស្រី", "female": "ស្រី",
+    "ប្រុស": "ប្រុស", "បុរស": "ប្រុស", "ប": "ប្រុស", "m": "ប្រុស", "male": "ប្រុស",
+    "ស្រី": "ស្រី", "នារី": "ស្រី", "ស": "ស្រី", "f": "ស្រី", "female": "ស្រី",
 }
 
 
@@ -68,11 +68,11 @@ def normalize_id_number(value):
 
 
 def normalize_sex(value):
-    cleaned = value.strip()
+    cleaned = value.strip().rstrip(".,;:")
     direct = SEX_VALUES.get(cleaned.lower())
     if direct:
         return direct
-    tokens = [part.strip().lower() for part in re.split(r"[/()]+", cleaned) if part.strip()]
+    tokens = [part.strip().rstrip(".,;:").lower() for part in re.split(r"[/()]+", cleaned) if part.strip()]
     mapped = {SEX_VALUES[token] for token in tokens if token in SEX_VALUES}
     return next(iter(mapped)) if len(mapped) == 1 and len(tokens) <= 2 else cleaned
 

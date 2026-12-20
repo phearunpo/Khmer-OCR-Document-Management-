@@ -112,6 +112,10 @@ class FormFieldsTest(unittest.TestCase):
         self.assertEqual("ប្រុស", normalize_sex("ប្រុស / Male"))
         self.assertEqual("ស្រី", normalize_sex("ស្រី (Female)"))
         self.assertEqual("ប្រុស / ស្រី", normalize_sex("ប្រុស / ស្រី"))
+        self.assertEqual("ប្រុស", normalize_sex("បុរស"))
+        self.assertEqual("ស្រី", normalize_sex("នារី"))
+        self.assertEqual("ប្រុស", normalize_sex("Male."))
+        self.assertEqual("ស្រី", normalize_sex("ស្រី,"))
         self.assertEqual("Other", normalize_sex("Other"))
         _, matches = read_form_page([word("Gender: Female", 10)], 1, 100, 100)
         fields = form_analysis(matches, 1)["fields"]
