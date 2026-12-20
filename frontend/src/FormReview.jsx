@@ -9,8 +9,10 @@ import {
   confirmAllFields,
   confirmedFieldCount,
   fieldMetaText,
+  hasFieldChanges,
   isConflictError,
   normalizeFormFields,
+  resetFormFields,
   saveFormReviewLabel,
   saveFormReviewNotice,
 } from './formReview.js'
@@ -157,6 +159,11 @@ export default function FormReview({ result, selectedDocument, token, requestApi
           </div>
         })}
         <div className="ocr-result-actions">
+          {hasFieldChanges(fields) && (
+            <button type="button" className="page-button" onClick={() => setFields(current => resetFormFields(current))}>
+              Reset to OCR
+            </button>
+          )}
           {count < FORM_FIELD_COUNT && (
             <button type="button" className="page-button" onClick={() => setFields(current => confirmAllFields(current))}>
               Confirm all
