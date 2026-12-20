@@ -323,6 +323,31 @@ PYTHON;
         $this->getJson('/api/documents/'.$document->id.'/ocr/tables/p1-t1/download')->assertConflict();
     }
 
+    public function test_ocr_text_and_table_downloads_set_private_no_store_and_nosniff_headers(): void
+    {
+        $user = User::factory()->create();
+        $document = Document::factory()->create([
+            'user_id' => $user->id,
+            'original_name' => 'schedule.pdf',
+            'ocr_status' => 'completed',
+            'ocr_text' => 'Extracted text',
+            'ocr_analysis' => $this->analysisFixture(),
+        ]);
+        Sanctum::actingAs($user);
+
+        $textResponse = $this->get('/api/documents/'.$document->id.'/ocr/download')
+            ->assertOk()
+            ->assertHeader('X-Content-Type-Options', 'nosniff');
+        $this->assertStringContainsString('no-store', (string) $textResponse->headers->get('Cache-Control'));
+        $this->assertStringContainsString('private', (string) $textResponse->headers->get('Cache-Control'));
+
+        $tableResponse = $this->get('/api/documents/'.$document->id.'/ocr/tables/p1-t1/download')
+            ->assertOk()
+            ->assertHeader('X-Content-Type-Options', 'nosniff');
+        $this->assertStringContainsString('no-store', (string) $tableResponse->headers->get('Cache-Control'));
+        $this->assertStringContainsString('private', (string) $tableResponse->headers->get('Cache-Control'));
+    }
+
     private function analysisFixture(): array
     {
         $cell = fn (string $text, int $rowspan = 1): array => ['text' => $text, 'rowspan' => $rowspan, 'colspan' => 1];
