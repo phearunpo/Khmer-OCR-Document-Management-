@@ -149,3 +149,18 @@ class FormFieldsTest(unittest.TestCase):
         fields = form_analysis(matches, 1)["fields"]
         self.assertEqual("Sok Dara", fields["full_name_kh"]["value"])
         self.assertEqual("012 345 678", fields["phone"]["value"])
+
+    def test_matches_mobile_telephone_and_khmer_national_id_variants(self):
+        words = [
+            word("លេខអត្តសញ្ញាណប័ណ្ណសញ្ជាតិខ្មែរ៖ ០១២៣៤៥៦៧៨", 10),
+            word("លេខទូរស័ព្ទដៃ៖ ០១៦ ២២២ ៣៣៣", 25),
+        ]
+        _, matches = read_form_page(words, 1, 100, 100)
+        fields = form_analysis(matches, 1)["fields"]
+        self.assertEqual("012345678", fields["id_number"]["value"])
+        self.assertEqual("016 222 333", fields["phone"]["value"])
+
+        _, eng_matches = read_form_page([word("NID: 098765432", 10), word("Mobile: 010 555 666", 25)], 1, 100, 100)
+        eng_fields = form_analysis(eng_matches, 1)["fields"]
+        self.assertEqual("098765432", eng_fields["id_number"]["value"])
+        self.assertEqual("010 555 666", eng_fields["phone"]["value"])
