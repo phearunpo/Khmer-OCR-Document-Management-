@@ -204,4 +204,27 @@ class FormReviewTest extends TestCase
         $this->assertStringContainsString('no-store', (string) $csvResponse->headers->get('Cache-Control'));
         $this->assertStringContainsString('private', (string) $csvResponse->headers->get('Cache-Control'));
     }
+
+    public function test_form_review_validation_rejects_invalid_revision_and_overlong_field_values(): void
+    {
+        $user = User::factory()->create();
+        $fields = array_fill_keys(['full_name_kh', 'sex', 'dob', 'id_number', 'phone', 'address'], [
+            'value' => '', 'recognized_value' => '', 'confirmed' => false, 'confidence' => null, 'page' => null, 'bbox' => null,
+        ]);
+        $document = Document::factory()->for($user)->create([
+            'ocr_status' => 'completed',
+            'form_revision' => (string) Str::uuid(),
+            'ocr_analysis' => ['doc_type' => 'admin_request_form', 'fields' => $fields],
+        ]);
+        Sanctum::actingAs($user);
+
+        $edits = array_fill_keys(array_keys($fields), ['value' => '', 'confirmed' => false]);
+        $edits['address'] = ['value' => str_repeat('a', 2001), 'confirmed' => false];
+
+        $this->putJson('/api/documents/'.$document->id.'/ocr/form', [
+            'revision' => 'not-a-uuid',
+            'fields' => $edits,
+        ])->assertUnprocessable()
+            ->assertJsonValidationErrors(['revision', 'fields.address.value']);
+    }
 }
