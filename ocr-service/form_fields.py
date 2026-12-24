@@ -26,7 +26,7 @@ KHMER_MONTHS = {
     "កញ្ញា": 9, "តុលា": 10, "វិច្ឆិកា": 11, "ធ្នូ": 12,
 }
 KHMER_TEXT_DATE = re.compile(
-    r"^(?:ថ្ងៃ(?:ទី)?\s*)?(\d{1,2})\s*(?:ខែ\s*)?(" + "|".join(KHMER_MONTHS) + r")\s*(?:ឆ្នាំ\s*)?(\d{4})$"
+    r"^(?:ថ្ងៃ(?:ទី)?\s*)?(\d{1,2})\s*(?:ខែ\s*)?(" + "|".join(KHMER_MONTHS) + r")\s*(?:ឆ្នាំ\s*)?(?:គ\.ស\.?\s*)?(\d{4})$"
 )
 ENGLISH_MONTHS = {
     "jan": 1, "january": 1, "feb": 2, "february": 2, "mar": 3, "march": 3,
