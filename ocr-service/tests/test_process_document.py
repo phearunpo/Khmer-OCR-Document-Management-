@@ -185,6 +185,12 @@ class DocumentOcrTest(unittest.TestCase):
         self.assertRegex(result["text"], r"[\u1780-\u17ff]")
         self.assertIn("KhmerDocs OCR sample 2026", result["text"])
 
+    def test_rejects_modes_outside_the_allowlist(self):
+        path = self.directory / "sample.pdf"
+        path.write_bytes(b"%PDF-1.4\n%%EOF")
+        with self.assertRaisesRegex(OcrError, "plain text, tables and schedules, or an administrative form"):
+            recognize(path, "eng", mode="unsupported")
+
 
 if __name__ == "__main__":
     unittest.main()
