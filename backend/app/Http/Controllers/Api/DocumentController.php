@@ -127,7 +127,7 @@ class DocumentController extends Controller
             'search' => ['sometimes', 'string', 'max:255'],
             'type' => ['sometimes', 'in:PDF,Image'],
             'ocr_status' => ['sometimes', 'in:not_started,queued,processing,completed,failed'],
-            'sort' => ['sometimes', 'in:name,date,size'],
+            'sort' => ['sometimes', 'in:name,date,size,ocr_status'],
             'direction' => ['sometimes', 'in:asc,desc'],
             'favorites' => ['sometimes', 'boolean'],
             'archived' => ['sometimes', 'boolean'],
@@ -184,6 +184,7 @@ class DocumentController extends Controller
         return match ($sort) {
             'name' => 'original_name',
             'size' => 'file_size',
+            'ocr_status' => 'ocr_status',
             default => 'created_at',
         };
     }

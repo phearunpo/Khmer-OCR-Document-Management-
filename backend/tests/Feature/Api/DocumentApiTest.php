@@ -604,6 +604,25 @@ class DocumentApiTest extends TestCase
             ->assertJsonPath('data.1.id', $large->id);
     }
 
+    public function test_document_list_can_be_sorted_by_ocr_status(): void
+    {
+        $user = User::factory()->create();
+        $completed = Document::factory()->create(['user_id' => $user->id, 'ocr_status' => 'completed']);
+        $queued = Document::factory()->create(['user_id' => $user->id, 'ocr_status' => 'queued']);
+
+        Sanctum::actingAs($user);
+
+        $this->getJson('/api/documents?sort=ocr_status&direction=asc')
+            ->assertOk()
+            ->assertJsonPath('data.0.id', $completed->id)
+            ->assertJsonPath('data.1.id', $queued->id);
+
+        $this->getJson('/api/documents?sort=ocr_status&direction=desc')
+            ->assertOk()
+            ->assertJsonPath('data.0.id', $queued->id)
+            ->assertJsonPath('data.1.id', $completed->id);
+    }
+
     public function test_document_csv_export_sets_private_no_store_and_nosniff_headers(): void
     {
         Sanctum::actingAs(User::factory()->create());
