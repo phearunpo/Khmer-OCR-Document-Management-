@@ -15,15 +15,19 @@ export function getAllowedDocumentExtensions(mimeType) {
   }
 }
 
+export function isSupportedDocumentExtension(filename) {
+  if (typeof filename !== 'string') return false
+  const dotIndex = filename.lastIndexOf('.')
+  const extension = dotIndex > 0 ? filename.slice(dotIndex + 1).toLowerCase() : ''
+  return supportedExtensions.has(extension)
+}
+
 export function validateDocumentFiles(files) {
   const acceptedFiles = []
   const errors = []
 
   for (const file of files) {
-    const dotIndex = file.name.lastIndexOf('.')
-    const extension = dotIndex > 0 ? file.name.slice(dotIndex + 1).toLowerCase() : ''
-
-    if (!supportedExtensions.has(extension)) {
+    if (!isSupportedDocumentExtension(file.name)) {
       errors.push(`${file.name}: choose a PDF, PNG, or JPEG file.`)
     } else if (file.size === 0) {
       errors.push(`${file.name}: empty files cannot be uploaded.`)

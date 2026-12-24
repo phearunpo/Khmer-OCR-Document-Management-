@@ -4,6 +4,7 @@ import {
   MAX_DOCUMENT_SIZE,
   formatDocumentSize,
   getAllowedDocumentExtensions,
+  isSupportedDocumentExtension,
   validateDocumentFiles,
   validateDocumentRename,
 } from '../src/documentFiles.js'
@@ -161,5 +162,15 @@ test('formats document byte sizes into readable units', () => {
   assert.equal(formatDocumentSize(1536), '1.5 KB')
   assert.equal(formatDocumentSize(2.5 * 1024 * 1024), '2.5 MB')
   assert.equal(formatDocumentSize(1.5 * 1024 * 1024 * 1024), '1.5 GB')
+})
+
+test('isSupportedDocumentExtension checks supported extensions case-insensitively and safely', () => {
+  assert.equal(isSupportedDocumentExtension('report.pdf'), true)
+  assert.equal(isSupportedDocumentExtension('SCAN.PNG'), true)
+  assert.equal(isSupportedDocumentExtension('photo.JpEg'), true)
+  assert.equal(isSupportedDocumentExtension('.pdf'), false)
+  assert.equal(isSupportedDocumentExtension('notes.txt'), false)
+  assert.equal(isSupportedDocumentExtension(''), false)
+  assert.equal(isSupportedDocumentExtension(null), false)
 })
 
