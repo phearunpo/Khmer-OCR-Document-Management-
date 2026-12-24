@@ -168,3 +168,13 @@ class FormFieldsTest(unittest.TestCase):
         eng_fields = form_analysis(eng_matches, 1)["fields"]
         self.assertEqual("098765432", eng_fields["id_number"]["value"])
         self.assertEqual("010 555 666", eng_fields["phone"]["value"])
+
+    def test_matches_khmer_and_english_current_or_permanent_address_labels(self):
+        _, kh_matches = read_form_page([word("អាសយដ្ឋានស្នាក់នៅ៖ ភ្នំពេញ", 10)], 1, 100, 100)
+        self.assertEqual("ភ្នំពេញ", form_analysis(kh_matches, 1)["fields"]["address"]["value"])
+
+        _, perm_matches = read_form_page([word("ទីលំនៅអចិន្ត្រៃយ៍៖ កណ្តាល", 10)], 1, 100, 100)
+        self.assertEqual("កណ្តាល", form_analysis(perm_matches, 1)["fields"]["address"]["value"])
+
+        _, eng_matches = read_form_page([word("Current address: Siem Reap", 10)], 1, 100, 100)
+        self.assertEqual("Siem Reap", form_analysis(eng_matches, 1)["fields"]["address"]["value"])
