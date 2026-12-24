@@ -130,7 +130,7 @@ Register in the frontend or sign in with an existing user account. For direct AP
 | `GET` | `/api/documents/summary` | Return the authenticated user's document totals by type plus `ocr_completed`, `ocr_processing`, `ocr_failed`, `verified_forms`, `favorites`, and `archived` counts |
 | `PUT` | `/api/user` | Update the authenticated user's name and email |
 | `PUT` | `/api/user/password` | Change the authenticated user's password |
-| `GET` | `/api/documents` | List 10 documents per page by default; accepts `page`, `per_page` (1-100), `search` (matches filename, extracted OCR text, and notes), `type=PDF\|Image`, `ocr_status=not_started\|queued\|processing\|completed\|failed`, `verified_forms=1`, `favorites=1`, `archived=1` (archived documents are excluded by default), `sort=name\|date\|size`, and `direction=asc\|desc` (authentication required) |
+| `GET` | `/api/documents` | List 10 documents per page by default; accepts `page`, `per_page` (1-100), `search` (matches filename, extracted OCR text, and notes), `type=PDF\|Image`, `ocr_status=not_started\|queued\|processing\|completed\|failed`, `verified_forms=1`, `favorites=1`, `archived=1` (archived documents are excluded by default), `sort=name\|date\|size\|ocr_status`, and `direction=asc\|desc` (authentication required) |
 | `GET` | `/api/documents/export` | Download all matching documents as CSV (including `ocr_status`) using the library's search, type, OCR status, verified-form, favorite, archive, and sort filters |
 | `GET` | `/api/documents/forms/export` | Download all of the authenticated user's verified administrative forms as a single UTF-8 BOM CSV spreadsheet |
 | `GET` | `/api/documents/{id}` | Return metadata for one document owned by the authenticated user |
