@@ -191,6 +191,12 @@ class DocumentOcrTest(unittest.TestCase):
         with self.assertRaisesRegex(OcrError, "plain text, tables and schedules, or an administrative form"):
             recognize(path, "eng", mode="unsupported")
 
+    def test_rejects_disguised_svg_files_with_unsupported_signature(self):
+        path = self.directory / "disguised.svg"
+        path.write_text('<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>', encoding="utf-8")
+        with self.assertRaisesRegex(OcrError, "PDF, PNG, and JPEG"):
+            recognize(path, "eng")
+
 
 if __name__ == "__main__":
     unittest.main()
