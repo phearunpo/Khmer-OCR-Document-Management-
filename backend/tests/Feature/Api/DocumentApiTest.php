@@ -994,4 +994,26 @@ class DocumentApiTest extends TestCase
         $this->getJson('/api/documents/'.$document->id.'/preview')
             ->assertNotFound();
     }
+
+    public function test_bulk_delete_rejects_mixed_ownership_without_deleting_owned_documents(): void
+    {
+        Storage::fake('local');
+        $owner = User::factory()->create();
+        $otherUser = User::factory()->create();
+        $ownedDoc = Document::factory()->create(['user_id' => $owner->id]);
+        $foreignDoc = Document::factory()->create(['user_id' => $otherUser->id]);
+        Storage::disk('local')->put($ownedDoc->path, 'owner file');
+        Storage::disk('local')->put($foreignDoc->path, 'foreign file');
+
+        Sanctum::actingAs($owner);
+
+        $this->deleteJson('/api/documents/bulk', [
+            'ids' => [$ownedDoc->id, $foreignDoc->id],
+        ])->assertNotFound();
+
+        $this->assertDatabaseHas('documents', ['id' => $ownedDoc->id]);
+        $this->assertDatabaseHas('documents', ['id' => $foreignDoc->id]);
+        Storage::disk('local')->assertExists($ownedDoc->path);
+        Storage::disk('local')->assertExists($foreignDoc->path);
+    }
 }
