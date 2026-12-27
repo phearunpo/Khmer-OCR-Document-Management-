@@ -13,7 +13,7 @@ Route::get('/user', function (Request $request) {
 Route::put('/user', [AuthController::class, 'updateProfile'])
     ->middleware('auth:sanctum');
 Route::put('/user/password', [AuthController::class, 'updatePassword'])
-    ->middleware('auth:sanctum');
+    ->middleware(['auth:sanctum', 'throttle:6,1']);
 
 Route::post('/login', [AuthController::class, 'login'])
     ->middleware('throttle:6,1');

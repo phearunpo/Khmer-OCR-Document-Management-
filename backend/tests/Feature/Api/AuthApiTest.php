@@ -295,4 +295,26 @@ class AuthApiTest extends TestCase
             'name' => 'current-session',
         ]);
     }
+
+    public function test_password_change_requests_are_rate_limited(): void
+    {
+        $user = User::factory()->create(['password' => 'old-password']);
+        $token = $user->createToken('throttle-test')->plainTextToken;
+
+        for ($attempt = 0; $attempt < 6; $attempt++) {
+            $this->withToken($token)
+                ->putJson('/api/user/password', [
+                    'current_password' => 'wrong-password',
+                    'password' => 'new-password',
+                    'password_confirmation' => 'new-password',
+                ])->assertUnprocessable();
+        }
+
+        $this->withToken($token)
+            ->putJson('/api/user/password', [
+                'current_password' => 'wrong-password',
+                'password' => 'new-password',
+                'password_confirmation' => 'new-password',
+            ])->assertTooManyRequests();
+    }
 }
