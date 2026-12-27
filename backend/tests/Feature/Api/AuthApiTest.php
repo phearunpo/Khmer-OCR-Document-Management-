@@ -170,6 +170,7 @@ class AuthApiTest extends TestCase
             'password' => 'old-password',
         ]);
         $token = $user->createToken('password-test')->plainTextToken;
+        $otherToken = $user->createToken('other-device')->plainTextToken;
 
         $this->withToken($token)
             ->putJson('/api/user/password', [
@@ -188,6 +189,12 @@ class AuthApiTest extends TestCase
             'old-password',
             User::query()->findOrFail($user->id)->password,
         ));
+
+        $this->app['auth']->forgetGuards();
+        $this->withToken($token)->getJson('/api/documents')->assertOk();
+
+        $this->app['auth']->forgetGuards();
+        $this->withToken($otherToken)->getJson('/api/documents')->assertUnauthorized();
     }
 
     public function test_password_change_rejects_an_incorrect_current_password(): void

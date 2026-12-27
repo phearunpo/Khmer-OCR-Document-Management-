@@ -43,6 +43,11 @@ class AuthController extends Controller
 
         $user->update(['password' => $validated['password']]);
 
+        $currentToken = $user->currentAccessToken();
+        if ($currentToken instanceof PersonalAccessToken) {
+            $user->tokens()->whereKeyNot($currentToken->getKey())->delete();
+        }
+
         return response()->json([
             'message' => 'Password updated successfully.',
         ]);
