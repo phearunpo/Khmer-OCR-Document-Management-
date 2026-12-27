@@ -247,6 +247,7 @@ class DocumentController extends Controller
                 'string',
                 'max:255',
                 'not_regex:/[\/\\\\]/',
+                'not_regex:/[\x00-\x1F\x7F]/',
                 function (string $attribute, mixed $value, Closure $fail) use ($allowedExtensions): void {
                     if (! is_string($value)) {
                         return;

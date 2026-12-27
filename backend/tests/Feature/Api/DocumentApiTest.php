@@ -888,6 +888,14 @@ class DocumentApiTest extends TestCase
         $this->patchJson('/api/documents/'.$document->id, ['name' => 'C:\\private.pdf'])
             ->assertUnprocessable()
             ->assertJsonValidationErrors('name');
+
+        $this->patchJson('/api/documents/'.$document->id, ['name' => "header\r\ninjection.pdf"])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('name');
+
+        $this->patchJson('/api/documents/'.$document->id, ['name' => "null\0byte.pdf"])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('name');
     }
 
     public function test_user_cannot_delete_another_users_document(): void
