@@ -922,12 +922,14 @@ class DocumentApiTest extends TestCase
 
         Sanctum::actingAs($user);
 
-        $this->get('/api/documents/'.$document->id.'/download')
+        $response = $this->get('/api/documents/'.$document->id.'/download')
             ->assertOk()
             ->assertHeader('Content-Type', 'application/pdf')
             ->assertHeader('X-Content-Type-Options', 'nosniff')
             ->assertHeader('Content-Disposition', 'attachment; filename=khmer-document.pdf')
             ->assertStreamedContent('private document contents');
+        $this->assertStringContainsString('private', (string) $response->headers->get('Cache-Control'));
+        $this->assertStringContainsString('no-store', (string) $response->headers->get('Cache-Control'));
     }
 
     public function test_user_cannot_download_another_users_document(): void
@@ -959,12 +961,14 @@ class DocumentApiTest extends TestCase
 
         Sanctum::actingAs($user);
 
-        $this->get('/api/documents/'.$document->id.'/preview')
+        $response = $this->get('/api/documents/'.$document->id.'/preview')
             ->assertOk()
             ->assertHeader('Content-Type', 'application/pdf')
             ->assertHeader('X-Content-Type-Options', 'nosniff')
             ->assertHeader('Content-Disposition', 'inline; filename=khmer-document.pdf')
             ->assertStreamedContent('private document contents');
+        $this->assertStringContainsString('private', (string) $response->headers->get('Cache-Control'));
+        $this->assertStringContainsString('no-store', (string) $response->headers->get('Cache-Control'));
     }
 
     public function test_user_cannot_preview_another_users_document(): void

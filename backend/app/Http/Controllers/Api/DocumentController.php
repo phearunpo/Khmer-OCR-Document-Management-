@@ -324,6 +324,7 @@ class DocumentController extends Controller
             $document->original_name,
             [
                 'Content-Type' => $document->mime_type,
+                'Cache-Control' => 'private, no-store',
                 'X-Content-Type-Options' => 'nosniff',
             ],
         );
@@ -338,6 +339,7 @@ class DocumentController extends Controller
             $document->original_name,
             [
                 'Content-Type' => $document->mime_type,
+                'Cache-Control' => 'private, no-store',
                 'X-Content-Type-Options' => 'nosniff',
             ],
             'inline',
