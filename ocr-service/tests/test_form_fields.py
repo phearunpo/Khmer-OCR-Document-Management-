@@ -180,3 +180,10 @@ class FormFieldsTest(unittest.TestCase):
 
         _, eng_matches = read_form_page([word("Current address: Siem Reap", 10)], 1, 100, 100)
         self.assertEqual("Siem Reap", form_analysis(eng_matches, 1)["fields"]["address"]["value"])
+
+    def test_matches_applicant_and_subject_name_label_variants(self):
+        _, kh_matches = read_form_page([word("ឈ្មោះសាមីខ្លួន៖ ពេជ្រ សុវណ្ណ", 10)], 1, 100, 100)
+        self.assertEqual("ពេជ្រ សុវណ្ណ", form_analysis(kh_matches, 1)["fields"]["full_name_kh"]["value"])
+
+        _, eng_matches = read_form_page([word("Applicant name: Pich Sovann", 10)], 1, 100, 100)
+        self.assertEqual("Pich Sovann", form_analysis(eng_matches, 1)["fields"]["full_name_kh"]["value"])
