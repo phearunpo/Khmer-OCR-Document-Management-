@@ -661,9 +661,9 @@ class DocumentApiTest extends TestCase
             ->assertHeader('Content-Type', 'text/csv; charset=UTF-8')
             ->assertHeader('Content-Disposition', 'attachment; filename=documents.csv')
             ->assertStreamedContent(
-                "id,name,type,mime_type,size_bytes,created_at,is_favorite,is_archived,ocr_status\n".
+                "id,name,type,mime_type,size_bytes,created_at,is_favorite,is_archived,ocr_status,has_verified_form\n".
                 "{$user->documents()->where('original_name', 'report.pdf')->value('id')},report.pdf,PDF,application/pdf,2048,".
-                "{$user->documents()->where('original_name', 'report.pdf')->value('created_at')->toIso8601String()},1,0,not_started\n",
+                "{$user->documents()->where('original_name', 'report.pdf')->value('created_at')->toIso8601String()},1,0,not_started,0\n",
             );
     }
 

@@ -97,6 +97,7 @@ class DocumentController extends Controller
                 'is_favorite',
                 'is_archived',
                 'ocr_status',
+                'has_verified_form',
             ], ',', '"', '');
 
             foreach ($documents->cursor() as $document) {
@@ -110,6 +111,7 @@ class DocumentController extends Controller
                     $document->is_favorite ? 1 : 0,
                     $document->archived_at !== null ? 1 : 0,
                     $document->ocr_status,
+                    $document->verified_form !== null ? 1 : 0,
                 ], ',', '"', '');
             }
 
