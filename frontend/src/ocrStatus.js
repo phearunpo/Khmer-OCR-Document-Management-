@@ -18,3 +18,7 @@ export function getOcrStatusLabel(status) {
 export function isOcrStatusActive(status) {
   return status === 'queued' || status === 'processing'
 }
+
+export function isOcrStatusTerminal(status) {
+  return status === 'completed' || status === 'failed'
+}

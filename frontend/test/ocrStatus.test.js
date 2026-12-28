@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { getOcrStatusLabel, isOcrStatusActive, ocrStatusFilterOptions, ocrStatusLabels } from '../src/ocrStatus.js'
+import { getOcrStatusLabel, isOcrStatusActive, isOcrStatusTerminal, ocrStatusFilterOptions, ocrStatusLabels } from '../src/ocrStatus.js'
 
 test('getOcrStatusLabel returns known labels and falls back safely for unknown statuses', () => {
   for (const [status, label] of Object.entries(ocrStatusLabels)) {
@@ -27,4 +27,13 @@ test('isOcrStatusActive identifies queued and processing states only', () => {
   assert.equal(isOcrStatusActive('completed'), false)
   assert.equal(isOcrStatusActive('failed'), false)
   assert.equal(isOcrStatusActive(undefined), false)
+})
+
+test('isOcrStatusTerminal identifies completed and failed states only', () => {
+  assert.equal(isOcrStatusTerminal('completed'), true)
+  assert.equal(isOcrStatusTerminal('failed'), true)
+  assert.equal(isOcrStatusTerminal('not_started'), false)
+  assert.equal(isOcrStatusTerminal('queued'), false)
+  assert.equal(isOcrStatusTerminal('processing'), false)
+  assert.equal(isOcrStatusTerminal(null), false)
 })
