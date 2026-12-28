@@ -348,6 +348,24 @@ PYTHON;
         $this->assertStringContainsString('private', (string) $tableResponse->headers->get('Cache-Control'));
     }
 
+    public function test_other_users_cannot_read_or_download_another_users_ocr_results(): void
+    {
+        $owner = User::factory()->create();
+        $otherUser = User::factory()->create();
+        $document = Document::factory()->create([
+            'user_id' => $owner->id,
+            'ocr_status' => 'completed',
+            'ocr_text' => 'Private extracted text',
+            'ocr_analysis' => $this->analysisFixture(),
+        ]);
+
+        Sanctum::actingAs($otherUser);
+
+        $this->getJson('/api/documents/'.$document->id.'/ocr')->assertNotFound();
+        $this->getJson('/api/documents/'.$document->id.'/ocr/download')->assertNotFound();
+        $this->getJson('/api/documents/'.$document->id.'/ocr/tables/p1-t1/download')->assertNotFound();
+    }
+
     private function analysisFixture(): array
     {
         $cell = fn (string $text, int $rowspan = 1): array => ['text' => $text, 'rowspan' => $rowspan, 'colspan' => 1];
