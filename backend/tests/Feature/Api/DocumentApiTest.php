@@ -1045,4 +1045,29 @@ class DocumentApiTest extends TestCase
         Storage::disk('local')->assertExists($ownedDoc->path);
         Storage::disk('local')->assertExists($foreignDoc->path);
     }
+
+    public function test_notes_update_enforces_length_limit_allows_clearing_and_blocks_non_owners(): void
+    {
+        $owner = User::factory()->create();
+        $otherUser = User::factory()->create();
+        $document = Document::factory()->create([
+            'user_id' => $owner->id,
+            'notes' => 'Initial note',
+        ]);
+
+        Sanctum::actingAs($otherUser);
+        $this->getJson('/api/documents/'.$document->id.'/notes')->assertNotFound();
+        $this->patchJson('/api/documents/'.$document->id.'/notes', ['notes' => 'Tampered'])->assertNotFound();
+
+        Sanctum::actingAs($owner);
+        $this->patchJson('/api/documents/'.$document->id.'/notes', [
+            'notes' => str_repeat('x', 10001),
+        ])->assertUnprocessable()->assertJsonValidationErrors('notes');
+
+        $this->patchJson('/api/documents/'.$document->id.'/notes', ['notes' => null])
+            ->assertOk()
+            ->assertJsonPath('data.notes', null);
+
+        $this->assertDatabaseHas('documents', ['id' => $document->id, 'notes' => null]);
+    }
 }
