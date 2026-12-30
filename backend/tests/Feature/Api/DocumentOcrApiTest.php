@@ -366,6 +366,24 @@ PYTHON;
         $this->getJson('/api/documents/'.$document->id.'/ocr/tables/p1-t1/download')->assertNotFound();
     }
 
+    #[TestWith(['fr'])]
+    #[TestWith(['khm --unsafe'])]
+    #[TestWith([''])]
+    public function test_invalid_ocr_language_is_rejected_without_queuing(string $language): void
+    {
+        Queue::fake([ProcessDocumentOcr::class]);
+        $user = User::factory()->create();
+        $document = Document::factory()->create(['user_id' => $user->id]);
+        Sanctum::actingAs($user);
+
+        $this->postJson('/api/documents/'.$document->id.'/ocr', ['language' => $language])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('language');
+
+        $this->assertDatabaseHas('documents', ['id' => $document->id, 'ocr_status' => 'not_started']);
+        Queue::assertNothingPushed();
+    }
+
     private function analysisFixture(): array
     {
         $cell = fn (string $text, int $rowspan = 1): array => ['text' => $text, 'rowspan' => $rowspan, 'colspan' => 1];
