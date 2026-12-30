@@ -533,6 +533,33 @@ class DocumentApiTest extends TestCase
             ->assertJsonPath('data.0.verified_at', '2026-12-16T10:00:00+00:00');
     }
 
+    public function test_document_list_can_filter_by_has_notes(): void
+    {
+        $user = User::factory()->create();
+        $annotated = Document::factory()->create([
+            'user_id' => $user->id,
+            'original_name' => 'annotated.pdf',
+            'notes' => 'Follow up needed',
+        ]);
+        Document::factory()->create([
+            'user_id' => $user->id,
+            'original_name' => 'blank-notes.pdf',
+            'notes' => '',
+        ]);
+        Document::factory()->create([
+            'user_id' => $user->id,
+            'original_name' => 'no-notes.pdf',
+            'notes' => null,
+        ]);
+
+        Sanctum::actingAs($user);
+
+        $this->getJson('/api/documents?has_notes=1')
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $annotated->id);
+    }
+
     public function test_document_csv_export_respects_ocr_status_and_verified_forms_filters(): void
     {
         $user = User::factory()->create();

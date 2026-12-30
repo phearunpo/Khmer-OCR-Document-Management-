@@ -138,6 +138,7 @@ class DocumentController extends Controller
             'favorites' => ['sometimes', 'boolean'],
             'archived' => ['sometimes', 'boolean'],
             'verified_forms' => ['sometimes', 'boolean'],
+            'has_notes' => ['sometimes', 'boolean'],
         ];
 
         if ($includePagination) {
@@ -177,6 +178,10 @@ class DocumentController extends Controller
             ->when(
                 filter_var($filters['verified_forms'] ?? false, FILTER_VALIDATE_BOOLEAN),
                 fn ($query) => $query->whereNotNull('verified_form'),
+            )
+            ->when(
+                filter_var($filters['has_notes'] ?? false, FILTER_VALIDATE_BOOLEAN),
+                fn ($query) => $query->whereNotNull('notes')->where('notes', '!=', ''),
             )
             ->when(
                 filter_var($filters['archived'] ?? false, FILTER_VALIDATE_BOOLEAN),
