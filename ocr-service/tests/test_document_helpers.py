@@ -110,6 +110,22 @@ class DocumentHelpersTest(unittest.TestCase):
         self.assertFalse(has_time("24:00"))
         self.assertFalse(has_time("25:10"))
 
+    def test_words_text_handles_empty_input_and_header_row_count_rejects_non_headers(self):
+        self.assertEqual("", words_text([]))
+        self.assertEqual("Solo", words_text([word("Solo", 5, 5)]))
+
+        no_header_rows = [
+            [cell("Alpha"), cell("Beta")],
+            [cell("Gamma"), cell("Delta")],
+        ]
+        self.assertEqual(0, header_row_count(no_header_rows))
+
+        single_value_header = [
+            [cell("Time"), cell("")],
+            [cell("08:00"), cell("Opening")],
+        ]
+        self.assertEqual(0, header_row_count(single_value_header))
+
 
 if __name__ == "__main__":
     unittest.main()
