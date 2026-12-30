@@ -65,3 +65,8 @@ export function countTables(analysis) {
   }
   return total
 }
+
+export function countScheduleEntries(analysis) {
+  if (!analysis || !Array.isArray(analysis.schedule)) return 0
+  return analysis.schedule.length
+}
