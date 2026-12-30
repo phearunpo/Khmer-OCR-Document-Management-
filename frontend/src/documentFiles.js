@@ -15,11 +15,14 @@ export function getAllowedDocumentExtensions(mimeType) {
   }
 }
 
-export function isSupportedDocumentExtension(filename) {
-  if (typeof filename !== 'string') return false
+export function getDocumentExtension(filename) {
+  if (typeof filename !== 'string') return ''
   const dotIndex = filename.lastIndexOf('.')
-  const extension = dotIndex > 0 ? filename.slice(dotIndex + 1).toLowerCase() : ''
-  return supportedExtensions.has(extension)
+  return dotIndex > 0 ? filename.slice(dotIndex + 1).toLowerCase() : ''
+}
+
+export function isSupportedDocumentExtension(filename) {
+  return supportedExtensions.has(getDocumentExtension(filename))
 }
 
 export function validateDocumentFiles(files) {
@@ -64,8 +67,7 @@ export function validateDocumentRename(name, mimeType) {
   }
 
   const allowedExtensions = getAllowedDocumentExtensions(mimeType)
-  const dotIndex = trimmed.lastIndexOf('.')
-  const extension = dotIndex > 0 ? trimmed.slice(dotIndex + 1).toLowerCase() : ''
+  const extension = getDocumentExtension(trimmed)
 
   if (!allowedExtensions.includes(extension)) {
     return 'The name extension must match the document file type.'

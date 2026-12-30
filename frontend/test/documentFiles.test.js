@@ -4,6 +4,7 @@ import {
   MAX_DOCUMENT_SIZE,
   formatDocumentSize,
   getAllowedDocumentExtensions,
+  getDocumentExtension,
   isSupportedDocumentExtension,
   validateDocumentFiles,
   validateDocumentRename,
@@ -172,5 +173,13 @@ test('isSupportedDocumentExtension checks supported extensions case-insensitivel
   assert.equal(isSupportedDocumentExtension('notes.txt'), false)
   assert.equal(isSupportedDocumentExtension(''), false)
   assert.equal(isSupportedDocumentExtension(null), false)
+})
+
+test('getDocumentExtension extracts lowercase extensions and ignores dotfiles or invalid input', () => {
+  assert.equal(getDocumentExtension('report.PDF'), 'pdf')
+  assert.equal(getDocumentExtension('archive.tar.gz'), 'gz')
+  assert.equal(getDocumentExtension('.gitignore'), '')
+  assert.equal(getDocumentExtension('noext'), '')
+  assert.equal(getDocumentExtension(undefined), '')
 })
 
