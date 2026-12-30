@@ -27,6 +27,9 @@ class DocumentController extends Controller
         $pdfCount = (int) ($counts['application/pdf'] ?? 0);
         $imageCount = (int) ($counts['image/png'] ?? 0)
             + (int) ($counts['image/jpeg'] ?? 0);
+        $ocrNotStartedCount = (clone $userDocuments)
+            ->where('ocr_status', 'not_started')
+            ->count();
         $ocrCompletedCount = (clone $userDocuments)
             ->where('ocr_status', 'completed')
             ->count();
@@ -51,6 +54,7 @@ class DocumentController extends Controller
                 'total' => $counts->sum(),
                 'pdf' => $pdfCount,
                 'image' => $imageCount,
+                'ocr_not_started' => $ocrNotStartedCount,
                 'ocr_completed' => $ocrCompletedCount,
                 'ocr_processing' => $ocrProcessingCount,
                 'ocr_failed' => $ocrFailedCount,
