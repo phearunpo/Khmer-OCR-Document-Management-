@@ -58,6 +58,7 @@ def normalize_digits(value):
 def normalize_phone(value):
     cleaned = normalize_digits(value).rstrip(".,;:")
     cleaned = re.sub(r"\s*[–—-]\s*", "-", cleaned)
+    cleaned = re.sub(r"\s*/\s*", "/", cleaned)
     cleaned = re.sub(r"^\+\s+", "+", cleaned)
     return cleaned
 
