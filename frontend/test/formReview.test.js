@@ -18,6 +18,7 @@ import {
   saveFormReviewLabel,
   saveFormReviewNotice,
   unconfirmedFieldCount,
+  unconfirmedFieldKeys,
 } from '../src/formReview.js'
 
 function sampleFields(overrides = {}) {
@@ -287,4 +288,6 @@ test('normalizeFormFields handles undefined input and applyFieldEdit preserves f
   assert.equal(confirmedFieldCount(reverted), 0)
   assert.equal(reverted.dob.value, '១៤/០៨/២០០៣')
   assert.equal(hasFieldChanges(reverted), false)
+  assert.deepEqual(unconfirmedFieldKeys(initial), ['sex', 'dob', 'id_number', 'phone', 'address'])
+  assert.deepEqual(unconfirmedFieldKeys(allConfirmed), [])
 })
