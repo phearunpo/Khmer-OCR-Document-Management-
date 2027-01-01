@@ -65,7 +65,8 @@ def normalize_phone(value):
 
 def normalize_id_number(value):
     cleaned = normalize_digits(value).rstrip(".,;:")
-    return re.sub(r"\s*[–—-]\s*", "-", cleaned)
+    cleaned = re.sub(r"\s*[–—-]\s*", "-", cleaned)
+    return re.sub(r"\s*/\s*", "/", cleaned)
 
 
 def normalize_sex(value):

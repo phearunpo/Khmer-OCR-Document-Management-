@@ -133,6 +133,7 @@ class FormFieldsTest(unittest.TestCase):
     def test_normalize_id_number_cleans_digits_and_dash_spacing(self):
         self.assertEqual("012-345-678", normalize_id_number("០១២ – ៣៤៥ — ៦៧៨"))
         self.assertEqual("012345678", normalize_id_number(" ០១២៣៤៥៦៧៨, "))
+        self.assertEqual("012/345678", normalize_id_number("០១២ / ៣៤៥៦៧៨"))
 
     def test_matches_permanent_address_and_bilingual_gender_label(self):
         words = [
