@@ -126,6 +126,18 @@ class DocumentHelpersTest(unittest.TestCase):
         ]
         self.assertEqual(0, header_row_count(single_value_header))
 
+    def test_finish_table_marks_inferred_boundaries_and_sets_column_labels(self):
+        rows = [
+            [cell("Time", inferred=True), cell("Activity", inferred=True)],
+            [cell("08:30", inferred=True), cell("Briefing", inferred=True)],
+        ]
+        table = finish_table([0, 0, 120, 60], rows, 2, "ocr", inferred=True)
+        self.assertIsNotNone(table)
+        self.assertTrue(table["inferred"])
+        self.assertEqual(["Time", "Activity"], table["column_labels"])
+        self.assertTrue(table["rows"][1][0]["needs_review"])
+        self.assertIn("inferred", table["rows"][1][0]["review_reason"])
+
 
 if __name__ == "__main__":
     unittest.main()
