@@ -9,6 +9,7 @@ import {
   buildFormReviewPayload,
   confirmAllFields,
   confirmedFieldCount,
+  confirmedFieldKeys,
   fieldMetaText,
   hasFieldChanges,
   isConflictError,
@@ -290,4 +291,6 @@ test('normalizeFormFields handles undefined input and applyFieldEdit preserves f
   assert.equal(hasFieldChanges(reverted), false)
   assert.deepEqual(unconfirmedFieldKeys(initial), ['sex', 'dob', 'id_number', 'phone', 'address'])
   assert.deepEqual(unconfirmedFieldKeys(allConfirmed), [])
+  assert.deepEqual(confirmedFieldKeys(initial), ['full_name_kh'])
+  assert.deepEqual(confirmedFieldKeys(empty), [])
 })
