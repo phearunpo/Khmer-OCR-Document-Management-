@@ -22,3 +22,7 @@ export function isOcrStatusActive(status) {
 export function isOcrStatusTerminal(status) {
   return status === 'completed' || status === 'failed'
 }
+
+export function canStartOcr(status) {
+  return status === 'not_started' || isOcrStatusTerminal(status)
+}
