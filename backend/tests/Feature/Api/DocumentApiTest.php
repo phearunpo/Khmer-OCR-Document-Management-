@@ -1098,4 +1098,19 @@ class DocumentApiTest extends TestCase
 
         $this->assertDatabaseHas('documents', ['id' => $document->id, 'notes' => null]);
     }
+
+    public function test_favorite_and_archive_endpoints_reject_non_boolean_payloads(): void
+    {
+        $user = User::factory()->create();
+        $document = Document::factory()->create(['user_id' => $user->id]);
+        Sanctum::actingAs($user);
+
+        $this->patchJson('/api/documents/'.$document->id.'/favorite', ['is_favorite' => 'yes'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('is_favorite');
+
+        $this->patchJson('/api/documents/'.$document->id.'/archive', ['archived' => 'later'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('archived');
+    }
 }
