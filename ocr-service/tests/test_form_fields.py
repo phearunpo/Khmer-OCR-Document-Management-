@@ -189,3 +189,10 @@ class FormFieldsTest(unittest.TestCase):
 
         _, eng_matches = read_form_page([word("Applicant name: Pich Sovann", 10)], 1, 100, 100)
         self.assertEqual("Pich Sovann", form_analysis(eng_matches, 1)["fields"]["full_name_kh"]["value"])
+
+    def test_matches_short_khmer_and_english_birth_date_labels(self):
+        _, kh_matches = read_form_page([word("ថ្ងៃកំណើត៖ ០១/០៥/២០០២", 10)], 1, 100, 100)
+        self.assertEqual("2002-05-01", form_analysis(kh_matches, 1)["fields"]["dob"]["value"])
+
+        _, eng_matches = read_form_page([word("Birth date: 01/05/2002", 10)], 1, 100, 100)
+        self.assertEqual("2002-05-01", form_analysis(eng_matches, 1)["fields"]["dob"]["value"])
