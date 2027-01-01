@@ -324,4 +324,19 @@ class AuthApiTest extends TestCase
                 'password_confirmation' => 'new-password',
             ])->assertTooManyRequests();
     }
+
+    public function test_logout_others_requires_auth_and_returns_zero_when_only_current_token_exists(): void
+    {
+        $this->postJson('/api/logout/others')->assertUnauthorized();
+
+        $user = User::factory()->create();
+        $token = $user->createToken('only-session')->plainTextToken;
+
+        $this->withToken($token)
+            ->postJson('/api/logout/others')
+            ->assertOk()
+            ->assertJsonPath('revoked_sessions', 0);
+
+        $this->assertDatabaseCount('personal_access_tokens', 1);
+    }
 }
