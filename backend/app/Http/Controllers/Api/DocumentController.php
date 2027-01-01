@@ -48,12 +48,14 @@ class DocumentController extends Controller
         $archivedCount = (clone $userDocuments)
             ->whereNotNull('archived_at')
             ->count();
+        $totalSizeBytes = (int) (clone $userDocuments)->sum('file_size');
 
         return response()->json([
             'data' => [
                 'total' => $counts->sum(),
                 'pdf' => $pdfCount,
                 'image' => $imageCount,
+                'total_size_bytes' => $totalSizeBytes,
                 'ocr_not_started' => $ocrNotStartedCount,
                 'ocr_completed' => $ocrCompletedCount,
                 'ocr_processing' => $ocrProcessingCount,
