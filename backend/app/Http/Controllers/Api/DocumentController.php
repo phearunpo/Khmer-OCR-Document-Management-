@@ -139,6 +139,13 @@ class DocumentController extends Controller
             'archived' => ['sometimes', 'boolean'],
             'verified_forms' => ['sometimes', 'boolean'],
             'has_notes' => ['sometimes', 'boolean'],
+            'min_size' => ['sometimes', 'integer', 'min:0'],
+            'max_size' => array_filter([
+                'sometimes',
+                'integer',
+                'min:0',
+                $request->filled('min_size') ? 'gte:min_size' : null,
+            ]),
         ];
 
         if ($includePagination) {
@@ -182,6 +189,14 @@ class DocumentController extends Controller
             ->when(
                 filter_var($filters['has_notes'] ?? false, FILTER_VALIDATE_BOOLEAN),
                 fn ($query) => $query->whereNotNull('notes')->where('notes', '!=', ''),
+            )
+            ->when(
+                isset($filters['min_size']),
+                fn ($query) => $query->where('file_size', '>=', (int) $filters['min_size']),
+            )
+            ->when(
+                isset($filters['max_size']),
+                fn ($query) => $query->where('file_size', '<=', (int) $filters['max_size']),
             )
             ->when(
                 filter_var($filters['archived'] ?? false, FILTER_VALIDATE_BOOLEAN),

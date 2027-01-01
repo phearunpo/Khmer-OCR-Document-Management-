@@ -560,6 +560,29 @@ class DocumentApiTest extends TestCase
             ->assertJsonPath('data.0.id', $annotated->id);
     }
 
+    public function test_document_list_can_filter_by_min_and_max_file_size(): void
+    {
+        $user = User::factory()->create();
+        Document::factory()->create(['user_id' => $user->id, 'file_size' => 500]);
+        $medium = Document::factory()->create(['user_id' => $user->id, 'file_size' => 4096]);
+        Document::factory()->create(['user_id' => $user->id, 'file_size' => 50000]);
+
+        Sanctum::actingAs($user);
+
+        $this->getJson('/api/documents?min_size=1000&max_size=10000')
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $medium->id);
+
+        $this->getJson('/api/documents?max_size=5000')
+            ->assertOk()
+            ->assertJsonCount(2, 'data');
+
+        $this->getJson('/api/documents?min_size=5000&max_size=1000')
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('max_size');
+    }
+
     public function test_document_csv_export_respects_ocr_status_and_verified_forms_filters(): void
     {
         $user = User::factory()->create();
