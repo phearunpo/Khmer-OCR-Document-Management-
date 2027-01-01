@@ -70,3 +70,14 @@ export function countScheduleEntries(analysis) {
   if (!analysis || !Array.isArray(analysis.schedule)) return 0
   return analysis.schedule.length
 }
+
+export function countParagraphs(analysis) {
+  if (!analysis || !Array.isArray(analysis.pages)) return 0
+  let total = 0
+  for (const page of analysis.pages) {
+    for (const block of page?.blocks ?? []) {
+      if (block?.type === 'paragraph') total += 1
+    }
+  }
+  return total
+}

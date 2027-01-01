@@ -3,7 +3,7 @@ import test from 'node:test'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { createServer } from 'vite'
-import { countReviewCells, countScheduleEntries, countTables, readingChunks, tableToTsv } from '../src/documentAnalysis.js'
+import { countParagraphs, countReviewCells, countScheduleEntries, countTables, readingChunks, tableToTsv } from '../src/documentAnalysis.js'
 
 test('table view renders source spans, blank cells, Unicode and escaped document text', async () => {
   const server = await createServer({ server: { middlewareMode: true, watch: null }, appType: 'custom', logLevel: 'silent' })
@@ -110,4 +110,15 @@ test('countScheduleEntries returns schedule length safely', () => {
   assert.equal(countScheduleEntries(null), 0)
   assert.equal(countScheduleEntries({}), 0)
   assert.equal(countScheduleEntries({ schedule: [{ time: '08:00' }, { time: '09:00' }] }), 2)
+})
+
+test('countParagraphs counts paragraph blocks across pages safely', () => {
+  assert.equal(countParagraphs(null), 0)
+  assert.equal(countParagraphs({ pages: [] }), 0)
+  assert.equal(countParagraphs({
+    pages: [
+      { blocks: [{ type: 'paragraph', text: 'Intro' }, { type: 'table', rows: [] }] },
+      { blocks: [{ type: 'paragraph', text: 'Footer' }] },
+    ],
+  }), 2)
 })
