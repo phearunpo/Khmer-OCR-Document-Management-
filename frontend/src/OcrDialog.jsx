@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
-import { getOcrStatusLabel, isOcrStatusActive } from './ocrStatus.js'
+import { getOcrStatusLabel, isOcrStatusActive, ocrStartButtonLabel } from './ocrStatus.js'
 import DocumentAnalysis from './DocumentAnalysis.jsx'
 import DocumentReader from './DocumentReader.jsx'
 
@@ -191,7 +191,7 @@ export default function OcrDialog({ document: selectedDocument, token, requestAp
               </select>
             </label>
             <button className="upload-button" type="button" onClick={startRecognition} disabled={isLoading || isStarting || isActive || Boolean(error && !result)}>
-              {isStarting ? 'Starting…' : isActive ? 'Recognition in progress…' : result?.status === 'failed' ? 'Try again' : mode === 'form' ? 'Extract form fields' : mode === 'structured' ? (result?.status === 'completed' ? 'Analyze again' : 'Analyze document') : (result?.status === 'completed' ? 'Extract again' : 'Extract text')}
+              {ocrStartButtonLabel({ isStarting, isActive, status: result?.status, mode })}
             </button>
           </div>
           <div className={`ocr-progress ocr-progress-${result?.status ?? 'loading'}`} role="status" aria-live="polite">

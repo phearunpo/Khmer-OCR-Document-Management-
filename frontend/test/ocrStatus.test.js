@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { canStartOcr, getOcrStatusLabel, isOcrStatusActive, isOcrStatusTerminal, ocrStatusFilterOptions, ocrStatusLabels } from '../src/ocrStatus.js'
+import { canStartOcr, getOcrStatusLabel, isOcrStatusActive, isOcrStatusTerminal, ocrStartButtonLabel, ocrStatusFilterOptions, ocrStatusLabels } from '../src/ocrStatus.js'
 
 test('getOcrStatusLabel returns known labels and falls back safely for unknown statuses', () => {
   for (const [status, label] of Object.entries(ocrStatusLabels)) {
@@ -45,4 +45,15 @@ test('canStartOcr allows idle and terminal states and blocks active or unknown s
   assert.equal(canStartOcr('queued'), false)
   assert.equal(canStartOcr('processing'), false)
   assert.equal(canStartOcr('unknown'), false)
+})
+
+test('ocrStartButtonLabel returns readable action labels for every mode and status', () => {
+  assert.equal(ocrStartButtonLabel({ isStarting: true }), 'Starting…')
+  assert.equal(ocrStartButtonLabel({ isActive: true }), 'Recognition in progress…')
+  assert.equal(ocrStartButtonLabel({ status: 'failed', mode: 'structured' }), 'Try again')
+  assert.equal(ocrStartButtonLabel({ status: 'not_started', mode: 'form' }), 'Extract form fields')
+  assert.equal(ocrStartButtonLabel({ status: 'not_started', mode: 'structured' }), 'Analyze document')
+  assert.equal(ocrStartButtonLabel({ status: 'completed', mode: 'structured' }), 'Analyze again')
+  assert.equal(ocrStartButtonLabel({ status: 'not_started', mode: 'text' }), 'Extract text')
+  assert.equal(ocrStartButtonLabel({ status: 'completed', mode: 'text' }), 'Extract again')
 })

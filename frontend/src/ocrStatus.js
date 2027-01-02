@@ -26,3 +26,12 @@ export function isOcrStatusTerminal(status) {
 export function canStartOcr(status) {
   return status === 'not_started' || isOcrStatusTerminal(status)
 }
+
+export function ocrStartButtonLabel({ isStarting = false, isActive = false, status, mode = 'text' } = {}) {
+  if (isStarting) return 'Starting…'
+  if (isActive) return 'Recognition in progress…'
+  if (status === 'failed') return 'Try again'
+  if (mode === 'form') return 'Extract form fields'
+  if (mode === 'structured') return status === 'completed' ? 'Analyze again' : 'Analyze document'
+  return status === 'completed' ? 'Extract again' : 'Extract text'
+}
