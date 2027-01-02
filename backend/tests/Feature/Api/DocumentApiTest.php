@@ -1113,4 +1113,36 @@ class DocumentApiTest extends TestCase
             ->assertUnprocessable()
             ->assertJsonValidationErrors('archived');
     }
+
+    public function test_document_csv_export_respects_has_notes_and_size_range_filters(): void
+    {
+        $user = User::factory()->create();
+        Document::factory()->create([
+            'user_id' => $user->id,
+            'original_name' => 'match.pdf',
+            'file_size' => 4096,
+            'notes' => 'Keep this',
+        ]);
+        Document::factory()->create([
+            'user_id' => $user->id,
+            'original_name' => 'too-small.pdf',
+            'file_size' => 256,
+            'notes' => 'Small note',
+        ]);
+        Document::factory()->create([
+            'user_id' => $user->id,
+            'original_name' => 'no-note.pdf',
+            'file_size' => 4096,
+            'notes' => null,
+        ]);
+
+        Sanctum::actingAs($user);
+
+        $response = $this->get('/api/documents/export?has_notes=1&min_size=1024&max_size=8192');
+        $response->assertOk();
+        $csv = $response->streamedContent();
+        $this->assertStringContainsString('match.pdf', $csv);
+        $this->assertStringNotContainsString('too-small.pdf', $csv);
+        $this->assertStringNotContainsString('no-note.pdf', $csv);
+    }
 }
