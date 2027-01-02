@@ -4,7 +4,7 @@ A document-management project for organizing Khmer-language files and extracting
 
 ## Project status
 
-- **Frontend:** React dashboard for signing in, searching across filenames, extracted OCR text, and notes, filtering by type, OCR status, or verified forms, viewing live OCR/verified-form summary counts, uploading PDF/image files, and exporting documents or verified forms as CSV.
+- **Frontend:** React dashboard for signing in, searching across filenames, extracted OCR text, and notes, filtering by type, OCR status, notes, or verified forms, sorting by date, name, file size, or OCR status, viewing live storage/OCR/verified-form summary counts, uploading PDF/image files, and exporting documents or verified forms as CSV.
 - **Backend:** Laravel API for authenticated document uploads, OCR-text search, status/verified-form filtering, summary stats, and UTF-8 CSV exports. Files are stored on Laravel's private local disk.
 - **OCR:** Background Khmer/English recognition, document analysis, table and schedule reading, page progress, retries, and UTF-8 text/CSV downloads. Processing runs locally with Tesseract and PyMuPDF.
 
