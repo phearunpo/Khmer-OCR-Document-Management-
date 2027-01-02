@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { formatDocumentSize, validateDocumentFiles, validateDocumentRename } from './documentFiles.js'
+import { DOCUMENT_FILTERS as filters, buildDocumentQueryParams } from './documentQuery.js'
 import OcrDialog from './OcrDialog.jsx'
 import { getOcrStatusLabel, isOcrStatusActive, ocrStatusFilterOptions } from './ocrStatus.js'
 import './App.css'
 
-const filters = ['All documents', 'PDFs', 'Images', 'Verified forms', 'With notes', 'Favorites', 'Archived']
 const apiBaseUrl = (
   import.meta.env.VITE_API_BASE_URL ?? 'http://127.0.0.1:8000/api'
 ).replace(/\/$/, '')
@@ -336,35 +336,14 @@ function App() {
     }
 
     let isCurrent = true
-    const params = new URLSearchParams({
-      page: String(currentPage),
-      per_page: String(perPage),
+    const params = buildDocumentQueryParams({
+      activeFilter,
+      ocrStatusFilter,
+      search: debouncedQuery,
+      sortOrder,
+      page: currentPage,
+      perPage,
     })
-    const [sort, direction] = sortOrder.split('-')
-    params.set('sort', sort)
-    params.set('direction', direction)
-
-    if (debouncedQuery) {
-      params.set('search', debouncedQuery)
-    }
-
-    if (activeFilter === 'PDFs') {
-      params.set('type', 'PDF')
-    } else if (activeFilter === 'Images') {
-      params.set('type', 'Image')
-    } else if (activeFilter === 'Verified forms') {
-      params.set('verified_forms', '1')
-    } else if (activeFilter === 'With notes') {
-      params.set('has_notes', '1')
-    } else if (activeFilter === 'Favorites') {
-      params.set('favorites', '1')
-    } else if (activeFilter === 'Archived') {
-      params.set('archived', '1')
-    }
-
-    if (ocrStatusFilter !== 'all') {
-      params.set('ocr_status', ocrStatusFilter)
-    }
 
     requestApi(`/documents?${params}`, token)
       .then((response) => {
@@ -940,33 +919,12 @@ function App() {
   }
 
   async function exportDocuments() {
-    const params = new URLSearchParams()
-    const [sort, direction] = sortOrder.split('-')
-
-    if (debouncedQuery) {
-      params.set('search', debouncedQuery)
-    }
-
-    if (activeFilter === 'PDFs') {
-      params.set('type', 'PDF')
-    } else if (activeFilter === 'Images') {
-      params.set('type', 'Image')
-    } else if (activeFilter === 'Verified forms') {
-      params.set('verified_forms', '1')
-    } else if (activeFilter === 'With notes') {
-      params.set('has_notes', '1')
-    } else if (activeFilter === 'Favorites') {
-      params.set('favorites', '1')
-    } else if (activeFilter === 'Archived') {
-      params.set('archived', '1')
-    }
-
-    if (ocrStatusFilter !== 'all') {
-      params.set('ocr_status', ocrStatusFilter)
-    }
-
-    params.set('sort', sort)
-    params.set('direction', direction)
+    const params = buildDocumentQueryParams({
+      activeFilter,
+      ocrStatusFilter,
+      search: debouncedQuery,
+      sortOrder,
+    })
     setIsExporting(true)
     setDocumentError('')
 
