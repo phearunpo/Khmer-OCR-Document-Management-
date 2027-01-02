@@ -24,6 +24,8 @@ def has_time(text):
 
 
 def box(words):
+    if not words:
+        return [0, 0, 0, 0]
     return [min(w["x0"] for w in words), min(w["y0"] for w in words),
             max(w["x1"] for w in words), max(w["y1"] for w in words)]
 

@@ -72,6 +72,7 @@ class DocumentHelpersTest(unittest.TestCase):
         self.assertIn("No text was recognized", table["rows"][1][1]["review_reason"])
 
     def test_box_and_contains_compute_bounds_and_center_membership(self):
+        self.assertEqual([0, 0, 0, 0], box([]))
         first = word("A", 10, 20, x1=30, y1=35)
         second = word("B", 25, 15, x1=50, y1=40)
         bounds = box([first, second])
