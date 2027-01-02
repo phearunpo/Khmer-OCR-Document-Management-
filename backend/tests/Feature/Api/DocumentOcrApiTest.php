@@ -384,6 +384,23 @@ PYTHON;
         Queue::assertNothingPushed();
     }
 
+    public function test_ocr_start_returns_conflict_when_document_is_already_processing(): void
+    {
+        Queue::fake([ProcessDocumentOcr::class]);
+        $user = User::factory()->create();
+        $document = Document::factory()->create([
+            'user_id' => $user->id,
+            'ocr_status' => 'processing',
+        ]);
+        Sanctum::actingAs($user);
+
+        $this->postJson('/api/documents/'.$document->id.'/ocr', ['language' => 'khm+eng'])
+            ->assertConflict()
+            ->assertJsonPath('message', 'Text recognition is already in progress.');
+
+        Queue::assertNothingPushed();
+    }
+
     private function analysisFixture(): array
     {
         $cell = fn (string $text, int $rowspan = 1): array => ['text' => $text, 'rowspan' => $rowspan, 'colspan' => 1];
