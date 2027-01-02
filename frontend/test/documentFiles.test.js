@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
   MAX_DOCUMENT_SIZE,
+  buildDownloadFilename,
   formatDocumentSize,
   getAllowedDocumentExtensions,
   getDocumentExtension,
@@ -181,5 +182,14 @@ test('getDocumentExtension extracts lowercase extensions and ignores dotfiles or
   assert.equal(getDocumentExtension('.gitignore'), '')
   assert.equal(getDocumentExtension('noext'), '')
   assert.equal(getDocumentExtension(undefined), '')
+})
+
+test('buildDownloadFilename strips file extension safely and handles edge cases', () => {
+  assert.equal(buildDownloadFilename('report.pdf', '-ocr.txt'), 'report-ocr.txt')
+  assert.equal(buildDownloadFilename('scan.v2.png', '-p1-t1.csv'), 'scan.v2-p1-t1.csv')
+  assert.equal(buildDownloadFilename('noext', '-verified.json'), 'noext-verified.json')
+  assert.equal(buildDownloadFilename('.hidden', '-ocr.txt'), '.hidden-ocr.txt')
+  assert.equal(buildDownloadFilename('', '-ocr.txt'), 'document-ocr.txt')
+  assert.equal(buildDownloadFilename(null, '-ocr.txt'), 'document-ocr.txt')
 })
 

@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
+import { buildDownloadFilename } from './documentFiles.js'
 import { getOcrStatusLabel, isOcrStatusActive, ocrStartButtonLabel } from './ocrStatus.js'
 import DocumentAnalysis from './DocumentAnalysis.jsx'
 import DocumentReader from './DocumentReader.jsx'
@@ -133,7 +134,7 @@ export default function OcrDialog({ document: selectedDocument, token, requestAp
       const url = URL.createObjectURL(file)
       const link = window.document.createElement('a')
       link.href = url
-      link.download = `${selectedDocument.name.replace(/\.[^.]+$/, '')}${verified ? '-verified.json' : '-ocr.txt'}`
+      link.download = buildDownloadFilename(selectedDocument.name, verified ? '-verified.json' : '-ocr.txt')
       link.click()
       window.setTimeout(() => URL.revokeObjectURL(url), 1000)
     } catch (failure) {
@@ -152,7 +153,7 @@ export default function OcrDialog({ document: selectedDocument, token, requestAp
       const url = URL.createObjectURL(file)
       const link = window.document.createElement('a')
       link.href = url
-      link.download = `${selectedDocument.name.replace(/\.[^.]+$/, '')}-${tableId}.csv`
+      link.download = buildDownloadFilename(selectedDocument.name, `-${tableId}.csv`)
       link.click()
       window.setTimeout(() => URL.revokeObjectURL(url), 1000)
     } catch (failure) {

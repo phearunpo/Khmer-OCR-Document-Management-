@@ -84,3 +84,10 @@ export function formatDocumentSize(bytes) {
   return `${(bytes / (1024 * 1024 * 1024)).toFixed(1)} GB`
 }
 
+export function buildDownloadFilename(originalName, suffix) {
+  const safeName = typeof originalName === 'string' && originalName.trim() ? originalName.trim() : 'document'
+  const dotIndex = safeName.lastIndexOf('.')
+  const stem = dotIndex > 0 ? safeName.slice(0, dotIndex) : safeName
+  return `${stem}${suffix}`
+}
+
