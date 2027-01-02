@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\DocumentOcrResource;
+use App\Support\CsvSanitizer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -90,12 +91,12 @@ class FormReviewController extends Controller
                 $fields = $verified['fields'] ?? [];
                 $row = [
                     $document->id,
-                    $this->protectCsvValue($document->original_name),
-                    $this->protectCsvValue((string) ($verified['verified_at'] ?? '')),
+                    CsvSanitizer::escape($document->original_name),
+                    CsvSanitizer::escape((string) ($verified['verified_at'] ?? '')),
                 ];
 
                 foreach (self::FIELD_KEYS as $key) {
-                    $row[] = $this->protectCsvValue((string) ($fields[$key]['value'] ?? ''));
+                    $row[] = CsvSanitizer::escape((string) ($fields[$key]['value'] ?? ''));
                 }
 
                 fputcsv($output, $row, ',', '"', '');
@@ -107,12 +108,5 @@ class FormReviewController extends Controller
             'Cache-Control' => 'private, no-store',
             'X-Content-Type-Options' => 'nosniff',
         ]);
-    }
-
-    private function protectCsvValue(string $value): string
-    {
-        return preg_match('/^[\t\r\n ]*[=+\-@]/', $value) === 1
-            ? "'".$value
-            : $value;
     }
 }

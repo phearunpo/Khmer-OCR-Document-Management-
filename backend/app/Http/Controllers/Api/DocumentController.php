@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreDocumentRequest;
 use App\Http\Resources\DocumentResource;
+use App\Support\CsvSanitizer;
 use Closure;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\JsonResponse;
@@ -109,7 +110,7 @@ class DocumentController extends Controller
             foreach ($documents->cursor() as $document) {
                 fputcsv($output, [
                     $document->id,
-                    $this->protectCsvValue($document->original_name),
+                    CsvSanitizer::escape($document->original_name),
                     $document->mime_type === 'application/pdf' ? 'PDF' : 'Image',
                     $document->mime_type,
                     $document->file_size,
@@ -215,13 +216,6 @@ class DocumentController extends Controller
             'ocr_status' => 'ocr_status',
             default => 'created_at',
         };
-    }
-
-    private function protectCsvValue(string $value): string
-    {
-        return preg_match('/^[\t\r\n ]*[=+\-@]/', $value) === 1
-            ? "'".$value
-            : $value;
     }
 
     public function show(Request $request, int $document): DocumentResource

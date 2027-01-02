@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StartDocumentOcrRequest;
 use App\Http\Resources\DocumentOcrResource;
 use App\Jobs\ProcessDocumentOcr;
+use App\Support\CsvSanitizer;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Bus;
@@ -98,8 +99,7 @@ class DocumentOcrController extends Controller
 
                     for ($r = $rowIndex; $r < min(count($rows), $rowIndex + $cell['rowspan']); $r++) {
                         for ($c = $columnIndex; $c < min($selected['columns'], $columnIndex + $cell['colspan']); $c++) {
-                            $value = $cell['text'];
-                            $rows[$r][$c] = preg_match('/^[\t\r\n ]*[=+\-@]/', $value) === 1 ? "'".$value : $value;
+                            $rows[$r][$c] = CsvSanitizer::escape($cell['text']);
                         }
                     }
                 }
