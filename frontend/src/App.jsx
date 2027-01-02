@@ -1568,6 +1568,8 @@ function App() {
                     <option value="name-desc">Name Z to A</option>
                     <option value="size-desc">Largest first</option>
                     <option value="size-asc">Smallest first</option>
+                    <option value="ocr_status-asc">OCR status A to Z</option>
+                    <option value="ocr_status-desc">OCR status Z to A</option>
                   </select>
                 </label>
                 <button
