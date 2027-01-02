@@ -1442,7 +1442,10 @@ function App() {
                   />
                 </svg>
               </span>
-              <span className="stat-label">Total documents</span>
+              <span className="stat-label">
+                Total documents
+                {documentSummary?.total_size_bytes > 0 ? ` · ${formatDocumentSize(documentSummary.total_size_bytes)}` : ''}
+              </span>
               <strong className="stat-value">{documentSummary?.total ?? '—'}</strong>
             </article>
             <article className="stat-card">
