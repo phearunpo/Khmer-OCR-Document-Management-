@@ -4,7 +4,7 @@ import OcrDialog from './OcrDialog.jsx'
 import { getOcrStatusLabel, isOcrStatusActive, ocrStatusFilterOptions } from './ocrStatus.js'
 import './App.css'
 
-const filters = ['All documents', 'PDFs', 'Images', 'Verified forms', 'Favorites', 'Archived']
+const filters = ['All documents', 'PDFs', 'Images', 'Verified forms', 'With notes', 'Favorites', 'Archived']
 const apiBaseUrl = (
   import.meta.env.VITE_API_BASE_URL ?? 'http://127.0.0.1:8000/api'
 ).replace(/\/$/, '')
@@ -354,6 +354,8 @@ function App() {
       params.set('type', 'Image')
     } else if (activeFilter === 'Verified forms') {
       params.set('verified_forms', '1')
+    } else if (activeFilter === 'With notes') {
+      params.set('has_notes', '1')
     } else if (activeFilter === 'Favorites') {
       params.set('favorites', '1')
     } else if (activeFilter === 'Archived') {
@@ -951,6 +953,8 @@ function App() {
       params.set('type', 'Image')
     } else if (activeFilter === 'Verified forms') {
       params.set('verified_forms', '1')
+    } else if (activeFilter === 'With notes') {
+      params.set('has_notes', '1')
     } else if (activeFilter === 'Favorites') {
       params.set('favorites', '1')
     } else if (activeFilter === 'Archived') {
