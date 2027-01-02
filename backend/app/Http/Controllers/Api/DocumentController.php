@@ -20,50 +20,35 @@ class DocumentController extends Controller
 {
     public function summary(Request $request): JsonResponse
     {
-        $userDocuments = $request->user()->documents();
-        $counts = (clone $userDocuments)
-            ->selectRaw('mime_type, COUNT(*) AS aggregate')
-            ->groupBy('mime_type')
-            ->pluck('aggregate', 'mime_type');
-        $pdfCount = (int) ($counts['application/pdf'] ?? 0);
-        $imageCount = (int) ($counts['image/png'] ?? 0)
-            + (int) ($counts['image/jpeg'] ?? 0);
-        $ocrNotStartedCount = (clone $userDocuments)
-            ->where('ocr_status', 'not_started')
-            ->count();
-        $ocrCompletedCount = (clone $userDocuments)
-            ->where('ocr_status', 'completed')
-            ->count();
-        $ocrProcessingCount = (clone $userDocuments)
-            ->whereIn('ocr_status', ['queued', 'processing'])
-            ->count();
-        $ocrFailedCount = (clone $userDocuments)
-            ->where('ocr_status', 'failed')
-            ->count();
-        $verifiedFormsCount = (clone $userDocuments)
-            ->whereNotNull('verified_form')
-            ->count();
-        $favoritesCount = (clone $userDocuments)
-            ->where('is_favorite', true)
-            ->count();
-        $archivedCount = (clone $userDocuments)
-            ->whereNotNull('archived_at')
-            ->count();
-        $totalSizeBytes = (int) (clone $userDocuments)->sum('file_size');
+        $summary = $request->user()->documents()
+            ->selectRaw(implode(', ', [
+                'COUNT(*) AS total',
+                "COALESCE(SUM(CASE WHEN mime_type = 'application/pdf' THEN 1 ELSE 0 END), 0) AS pdf",
+                "COALESCE(SUM(CASE WHEN mime_type IN ('image/png', 'image/jpeg') THEN 1 ELSE 0 END), 0) AS image",
+                'COALESCE(SUM(file_size), 0) AS total_size_bytes',
+                "COALESCE(SUM(CASE WHEN ocr_status = 'not_started' THEN 1 ELSE 0 END), 0) AS ocr_not_started",
+                "COALESCE(SUM(CASE WHEN ocr_status = 'completed' THEN 1 ELSE 0 END), 0) AS ocr_completed",
+                "COALESCE(SUM(CASE WHEN ocr_status IN ('queued', 'processing') THEN 1 ELSE 0 END), 0) AS ocr_processing",
+                "COALESCE(SUM(CASE WHEN ocr_status = 'failed' THEN 1 ELSE 0 END), 0) AS ocr_failed",
+                'COALESCE(SUM(CASE WHEN verified_form IS NOT NULL THEN 1 ELSE 0 END), 0) AS verified_forms',
+                'COALESCE(SUM(CASE WHEN is_favorite = 1 THEN 1 ELSE 0 END), 0) AS favorites',
+                'COALESCE(SUM(CASE WHEN archived_at IS NOT NULL THEN 1 ELSE 0 END), 0) AS archived',
+            ]))
+            ->first();
 
         return response()->json([
             'data' => [
-                'total' => $counts->sum(),
-                'pdf' => $pdfCount,
-                'image' => $imageCount,
-                'total_size_bytes' => $totalSizeBytes,
-                'ocr_not_started' => $ocrNotStartedCount,
-                'ocr_completed' => $ocrCompletedCount,
-                'ocr_processing' => $ocrProcessingCount,
-                'ocr_failed' => $ocrFailedCount,
-                'verified_forms' => $verifiedFormsCount,
-                'favorites' => $favoritesCount,
-                'archived' => $archivedCount,
+                'total' => (int) ($summary->total ?? 0),
+                'pdf' => (int) ($summary->pdf ?? 0),
+                'image' => (int) ($summary->image ?? 0),
+                'total_size_bytes' => (int) ($summary->total_size_bytes ?? 0),
+                'ocr_not_started' => (int) ($summary->ocr_not_started ?? 0),
+                'ocr_completed' => (int) ($summary->ocr_completed ?? 0),
+                'ocr_processing' => (int) ($summary->ocr_processing ?? 0),
+                'ocr_failed' => (int) ($summary->ocr_failed ?? 0),
+                'verified_forms' => (int) ($summary->verified_forms ?? 0),
+                'favorites' => (int) ($summary->favorites ?? 0),
+                'archived' => (int) ($summary->archived ?? 0),
             ],
         ]);
     }
