@@ -1,6 +1,6 @@
 import unittest
 
-from form_fields import form_analysis, normalize_digits, normalize_dob, normalize_id_number, normalize_phone, normalize_sex, read_form_page
+from form_fields import form_analysis, normalize_digits, normalize_dob, normalize_field_value, normalize_id_number, normalize_phone, normalize_sex, read_form_page
 
 
 def word(text, y, score=78):
@@ -52,6 +52,8 @@ class FormFieldsTest(unittest.TestCase):
         self.assertEqual("1995-03-05", normalize_dob("05 03 1995"))
         self.assertEqual("2003-08-14", normalize_dob("២០០៣ ០៨ ១៤"))
         self.assertEqual("1995-03-05", normalize_dob("1995 03 05"))
+        self.assertEqual("2003-08-14", normalize_dob("14/08/2003."))
+        self.assertEqual("", normalize_field_value("dob", None))
         self.assertEqual("មិនស្គាល់", normalize_dob("មិនស្គាល់"))
 
     def test_ambiguous_repeated_fields_require_manual_entry(self):

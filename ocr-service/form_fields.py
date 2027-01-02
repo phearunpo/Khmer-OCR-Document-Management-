@@ -81,7 +81,7 @@ def normalize_sex(value):
 
 
 def normalize_dob(value):
-    ascii_value = normalize_digits(value)
+    ascii_value = normalize_digits(value).rstrip(".,;:")
     match = DMY_DATE.match(ascii_value) or SPACE_DMY_DATE.match(ascii_value)
     if match:
         day, month, year = map(int, match.groups())
@@ -115,6 +115,8 @@ def normalize_dob(value):
 
 
 def normalize_field_value(key, value):
+    if value is None:
+        return ""
     if key == "dob":
         return normalize_dob(value)
     if key == "sex":
